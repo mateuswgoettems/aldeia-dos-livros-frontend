@@ -1,130 +1,112 @@
-'use client'
-
-import { useState } from 'react'
-import { useQuery } from '@apollo/client'
+import { getApolloClient } from '@/lib/apollo/client'
+import { PublicationsDocument } from '@/gql/__generated__/graphql'
 import Link from 'next/link'
-import { graphql } from '@/gql/__generated__'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Plus } from 'lucide-react'
+import { Badge } from '@/components/ui/Badge'
 
-const PublicationsQuery = graphql(`
-  query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {
-    publications(pagination: $pagination, filter: $filter) {
-      items {
-        id
-        title
-        publicationYear
-        isbn
-        publisher
-        edition
-        coverUrl
-        publicationTypeId
-        publicationType {
-          id
-          description
-        }
-        authors {
-          id
-          name
-        }
-        createdAt
-        updatedAt
-      }
-      total
-      page
-      totalPages
-    }
-  }
-`)
+interface SearchParams { page?: string; search?: string }
 
-export default function CatalogPage() {
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
-  const limit = 20
+export default async function CatalogPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>
+}) {
+  const params = await searchParams
+  const page = Number(params.page ?? 1)
+  const search = params.search ?? ''
 
-  const { data, loading } = useQuery(PublicationsQuery, {
+  const client = await getApolloClient()
+  const { data } = await client.query({
+    query: PublicationsDocument,
     variables: {
-      pagination: { page, limit },
+      pagination: { page, limit: 20 },
       filter: search ? { title: search } : undefined,
     },
   })
 
-  const pubs = data?.publications
-  const items = pubs?.items ?? []
+  const { items, total, totalPages } = data.publications
 
   return (
-    <div>
+    <div className="p-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Catalog</h1>
-        <Link href="/operator/catalog/new">
-          <Button>Add publication</Button>
+        <div>
+          <h1 className="font-serif text-3xl text-[#2C1810]">Catalog</h1>
+          <p className="text-[#7A4419] text-sm mt-1">{total} publications</p>
+        </div>
+        <Link
+          href="/operator/catalog/new"
+          className="inline-flex items-center gap-2 bg-[#C4522A] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#9E3F1F] transition-colors"
+        >
+          <Plus size={16} />
+          New Publication
         </Link>
       </div>
 
-      <div className="mb-4 max-w-sm">
-        <Input
-          placeholder="Search by title…"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+      <form className="mb-6">
+        <input
+          name="search"
+          defaultValue={search}
+          placeholder="Search by title..."
+          className="w-full max-w-sm rounded-lg border border-[#E8C4A0] px-3 py-2 text-sm text-[#2C1810] placeholder-[#B87340] focus:outline-none focus:border-[#C4522A]"
         />
+      </form>
+
+      <div className="bg-white rounded-xl border border-[#E8C4A0] overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-[#F2EDE3] border-b border-[#E8C4A0]">
+            <tr>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Title</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Type</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Year</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">ISBN</th>
+              <th className="px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#F2EDE3]">
+            {items.map((pub) => (
+              <tr key={pub.id} className="hover:bg-[#FAF7F2] transition-colors">
+                <td className="px-4 py-3 font-medium text-[#2C1810]">{pub.title}</td>
+                <td className="px-4 py-3">
+                  <Badge>{pub.publicationType?.description ?? '—'}</Badge>
+                </td>
+                <td className="px-4 py-3 text-[#7A4419]">{pub.publicationYear}</td>
+                <td className="px-4 py-3 text-[#7A4419]">{pub.isbn ?? '—'}</td>
+                <td className="px-4 py-3 text-right">
+                  <Link href={`/operator/catalog/${pub.id}`} className="text-[#C4522A] hover:underline">
+                    View
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {items.length === 0 && (
+          <p className="text-center py-12 text-[#7A4419]">No publications found.</p>
+        )}
       </div>
 
-      {loading ? (
-        <p className="text-gray-500">Loading…</p>
-      ) : (
-        <>
-          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Title</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Year</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Authors</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {items.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-sm text-gray-400">
-                      No publications found.
-                    </td>
-                  </tr>
-                )}
-                {items.map((pub) => (
-                  <tr key={pub.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{pub.title}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{pub.publicationYear}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{pub.publicationType?.description ?? '—'}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {pub.authors?.map((a) => a.name).join(', ') || '—'}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Link href={`/operator/catalog/${pub.id}`} className="text-sm text-indigo-600 hover:underline">
-                        View
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {pubs && pubs.totalPages > 1 && (
-            <div className="mt-4 flex items-center gap-2">
-              <Button variant="secondary" onClick={() => setPage((p) => p - 1)} disabled={page <= 1}>
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between mt-4 text-sm">
+          <span className="text-[#7A4419]">Page {page} of {totalPages}</span>
+          <div className="flex gap-2">
+            {page > 1 && (
+              <Link
+                href={`?page=${page - 1}${search ? `&search=${search}` : ''}`}
+                className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]"
+              >
                 Previous
-              </Button>
-              <span className="text-sm text-gray-600">
-                Page {pubs.page} of {pubs.totalPages}
-              </span>
-              <Button variant="secondary" onClick={() => setPage((p) => p + 1)} disabled={page >= pubs.totalPages}>
+              </Link>
+            )}
+            {page < totalPages && (
+              <Link
+                href={`?page=${page + 1}${search ? `&search=${search}` : ''}`}
+                className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]"
+              >
                 Next
-              </Button>
-            </div>
-          )}
-        </>
+              </Link>
+            )}
+          </div>
+        </div>
       )}
     </div>
   )
