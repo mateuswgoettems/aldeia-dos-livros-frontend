@@ -1,0 +1,20 @@
+fragment PublicationFields on Publication {
+  id
+  title
+  publicationYear
+  isbn
+  publisher
+  edition
+  coverUrl
+  publicationTypeId
+  publicationType {
+    id
+    description
+  }
+  authors {
+    id
+    name
+  }
+  createdAt
+  updatedAt
+}
