@@ -1,8 +1,8 @@
-query Copies($publicationId: Int, $status: CopyStatus) {
-  copies(publicationId: $publicationId, status: $status) {
+query Copies($filter: CopyFilterInput) {
+  copies(filter: $filter) {
     id
-    publicationId
     status
+    publicationId
     createdAt
     updatedAt
   }
