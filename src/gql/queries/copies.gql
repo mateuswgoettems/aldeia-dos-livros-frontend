@@ -1,0 +1,9 @@
+query Copies($publicationId: Int, $status: CopyStatus) {
+  copies(publicationId: $publicationId, status: $status) {
+    id
+    publicationId
+    status
+    createdAt
+    updatedAt
+  }
+}
