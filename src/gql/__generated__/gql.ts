@@ -14,23 +14,17 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.CopiesByPublicationDocument,
     "\n  mutation CreateCopyForPublication($input: CreateCopyInput!) {\n    createCopy(input: $input) {\n      id\n      publicationId\n      status\n      createdAt\n    }\n  }\n": typeof types.CreateCopyForPublicationDocument,
     "\n  mutation UpdateCopyStatus($id: Int!, $input: UpdateCopyInput!) {\n    updateCopy(id: $id, input: $input) {\n      id\n      publicationId\n      status\n      updatedAt\n    }\n  }\n": typeof types.UpdateCopyStatusDocument,
-    "\n  mutation RemoveCopyFromPublication($id: Int!) {\n    removeCopy(id: $id)\n  }\n": typeof types.RemoveCopyFromPublicationDocument,
-    "\n  query PublicationForEdit($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      publicationTypeId\n    }\n  }\n": typeof types.PublicationForEditDocument,
-    "\n  mutation UpdatePublication($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": typeof types.UpdatePublicationDocument,
-    "\n  query Publication($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      coverUrl\n      publicationTypeId\n      publicationType {\n        id\n        description\n      }\n      authors {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.PublicationDocument,
-    "\n  mutation RemovePublication($id: Int!) {\n    removePublication(id: $id)\n  }\n": typeof types.RemovePublicationDocument,
-    "\n  query PublicationTypes {\n    publicationTypes {\n      id\n      description\n    }\n  }\n": typeof types.PublicationTypesDocument,
-    "\n  mutation CreatePublication($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": typeof types.CreatePublicationDocument,
-    "\n  query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {\n    publications(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        title\n        publicationYear\n        isbn\n        publisher\n        edition\n        coverUrl\n        publicationTypeId\n        publicationType {\n          id\n          description\n        }\n        authors {\n          id\n          name\n        }\n        createdAt\n        updatedAt\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": typeof types.PublicationsDocument,
-    "\n  query Loan($id: Int!) {\n    loan(id: $id) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      createdAt\n      updatedAt\n      user {\n        id\n        fullName\n        email\n      }\n      copy {\n        id\n        publicationId\n        status\n      }\n    }\n  }\n": typeof types.LoanDocument,
-    "\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n": typeof types.NewLoanDocument,
-    "\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n": typeof types.ReturnLoanDocument,
+    "\n  mutation RemoveCopyFromList($id: Int!) {\n    removeCopy(id: $id)\n  }\n": typeof types.RemoveCopyFromListDocument,
+    "\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.CopiesByPublicationDocument,
+    "\n  mutation CreatePublicationForm($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": typeof types.CreatePublicationFormDocument,
+    "\n  mutation UpdatePublicationForm($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": typeof types.UpdatePublicationFormDocument,
     "\n  query UsersForLoan {\n    users {\n      items {\n        id\n        fullName\n        email\n      }\n    }\n  }\n": typeof types.UsersForLoanDocument,
     "\n  query AvailableCopies {\n    copies(status: AVAILABLE) {\n      id\n      publicationId\n    }\n  }\n": typeof types.AvailableCopiesDocument,
+    "\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n": typeof types.NewLoanDocument,
     "\n  query LoansPage($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        userId\n        operatorId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        createdAt\n        updatedAt\n        user {\n          id\n          fullName\n          email\n        }\n        copy {\n          id\n          publicationId\n          status\n        }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": typeof types.LoansPageDocument,
+    "\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n": typeof types.ReturnLoanDocument,
     "mutation Login($input: LoginInput!) {\n  login(input: $input) {\n    accessToken\n    refreshToken\n    entityType\n    role\n  }\n}\n\nmutation RefreshToken($token: String!) {\n  refreshToken(token: $token) {\n    accessToken\n    refreshToken\n    entityType\n    role\n  }\n}": typeof types.LoginDocument,
     "mutation CreatePublication($input: CreatePublicationInput!) {\n  createPublication(input: $input) {\n    id\n    title\n    publicationYear\n  }\n}\n\nmutation UpdatePublication($id: Int!, $input: UpdatePublicationInput!) {\n  updatePublication(id: $id, input: $input) {\n    id\n    title\n    publicationYear\n  }\n}\n\nmutation RemovePublication($id: Int!) {\n  removePublication(id: $id)\n}": typeof types.CreatePublicationDocument,
     "mutation CreateCopy($input: CreateCopyInput!) {\n  createCopy(input: $input) {\n    id\n    publicationId\n    status\n    createdAt\n  }\n}\n\nmutation UpdateCopy($id: Int!, $input: UpdateCopyInput!) {\n  updateCopy(id: $id, input: $input) {\n    id\n    publicationId\n    status\n    updatedAt\n  }\n}\n\nmutation RemoveCopy($id: Int!) {\n  removeCopy(id: $id)\n}": typeof types.CreateCopyDocument,
@@ -41,23 +35,17 @@ type Documents = {
     "query PublicationTypes {\n  publicationTypes {\n    id\n    description\n  }\n}": typeof types.PublicationTypesDocument,
 };
 const documents: Documents = {
-    "\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n": types.CopiesByPublicationDocument,
     "\n  mutation CreateCopyForPublication($input: CreateCopyInput!) {\n    createCopy(input: $input) {\n      id\n      publicationId\n      status\n      createdAt\n    }\n  }\n": types.CreateCopyForPublicationDocument,
     "\n  mutation UpdateCopyStatus($id: Int!, $input: UpdateCopyInput!) {\n    updateCopy(id: $id, input: $input) {\n      id\n      publicationId\n      status\n      updatedAt\n    }\n  }\n": types.UpdateCopyStatusDocument,
-    "\n  mutation RemoveCopyFromPublication($id: Int!) {\n    removeCopy(id: $id)\n  }\n": types.RemoveCopyFromPublicationDocument,
-    "\n  query PublicationForEdit($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      publicationTypeId\n    }\n  }\n": types.PublicationForEditDocument,
-    "\n  mutation UpdatePublication($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": types.UpdatePublicationDocument,
-    "\n  query Publication($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      coverUrl\n      publicationTypeId\n      publicationType {\n        id\n        description\n      }\n      authors {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  }\n": types.PublicationDocument,
-    "\n  mutation RemovePublication($id: Int!) {\n    removePublication(id: $id)\n  }\n": types.RemovePublicationDocument,
-    "\n  query PublicationTypes {\n    publicationTypes {\n      id\n      description\n    }\n  }\n": types.PublicationTypesDocument,
-    "\n  mutation CreatePublication($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": types.CreatePublicationDocument,
-    "\n  query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {\n    publications(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        title\n        publicationYear\n        isbn\n        publisher\n        edition\n        coverUrl\n        publicationTypeId\n        publicationType {\n          id\n          description\n        }\n        authors {\n          id\n          name\n        }\n        createdAt\n        updatedAt\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": types.PublicationsDocument,
-    "\n  query Loan($id: Int!) {\n    loan(id: $id) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      createdAt\n      updatedAt\n      user {\n        id\n        fullName\n        email\n      }\n      copy {\n        id\n        publicationId\n        status\n      }\n    }\n  }\n": types.LoanDocument,
-    "\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n": types.NewLoanDocument,
-    "\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n": types.ReturnLoanDocument,
+    "\n  mutation RemoveCopyFromList($id: Int!) {\n    removeCopy(id: $id)\n  }\n": types.RemoveCopyFromListDocument,
+    "\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n": types.CopiesByPublicationDocument,
+    "\n  mutation CreatePublicationForm($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": types.CreatePublicationFormDocument,
+    "\n  mutation UpdatePublicationForm($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": types.UpdatePublicationFormDocument,
     "\n  query UsersForLoan {\n    users {\n      items {\n        id\n        fullName\n        email\n      }\n    }\n  }\n": types.UsersForLoanDocument,
     "\n  query AvailableCopies {\n    copies(status: AVAILABLE) {\n      id\n      publicationId\n    }\n  }\n": types.AvailableCopiesDocument,
+    "\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n": types.NewLoanDocument,
     "\n  query LoansPage($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        userId\n        operatorId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        createdAt\n        updatedAt\n        user {\n          id\n          fullName\n          email\n        }\n        copy {\n          id\n          publicationId\n          status\n        }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": types.LoansPageDocument,
+    "\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n": types.ReturnLoanDocument,
     "mutation Login($input: LoginInput!) {\n  login(input: $input) {\n    accessToken\n    refreshToken\n    entityType\n    role\n  }\n}\n\nmutation RefreshToken($token: String!) {\n  refreshToken(token: $token) {\n    accessToken\n    refreshToken\n    entityType\n    role\n  }\n}": types.LoginDocument,
     "mutation CreatePublication($input: CreatePublicationInput!) {\n  createPublication(input: $input) {\n    id\n    title\n    publicationYear\n  }\n}\n\nmutation UpdatePublication($id: Int!, $input: UpdatePublicationInput!) {\n  updatePublication(id: $id, input: $input) {\n    id\n    title\n    publicationYear\n  }\n}\n\nmutation RemovePublication($id: Int!) {\n  removePublication(id: $id)\n}": types.CreatePublicationDocument,
     "mutation CreateCopy($input: CreateCopyInput!) {\n  createCopy(input: $input) {\n    id\n    publicationId\n    status\n    createdAt\n  }\n}\n\nmutation UpdateCopy($id: Int!, $input: UpdateCopyInput!) {\n  updateCopy(id: $id, input: $input) {\n    id\n    publicationId\n    status\n    updatedAt\n  }\n}\n\nmutation RemoveCopy($id: Int!) {\n  removeCopy(id: $id)\n}": types.CreateCopyDocument,
@@ -85,10 +73,6 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
 export function graphql(source: "\n  mutation CreateCopyForPublication($input: CreateCopyInput!) {\n    createCopy(input: $input) {\n      id\n      publicationId\n      status\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  mutation CreateCopyForPublication($input: CreateCopyInput!) {\n    createCopy(input: $input) {\n      id\n      publicationId\n      status\n      createdAt\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -97,47 +81,19 @@ export function graphql(source: "\n  mutation UpdateCopyStatus($id: Int!, $input
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation RemoveCopyFromPublication($id: Int!) {\n    removeCopy(id: $id)\n  }\n"): (typeof documents)["\n  mutation RemoveCopyFromPublication($id: Int!) {\n    removeCopy(id: $id)\n  }\n"];
+export function graphql(source: "\n  mutation RemoveCopyFromList($id: Int!) {\n    removeCopy(id: $id)\n  }\n"): (typeof documents)["\n  mutation RemoveCopyFromList($id: Int!) {\n    removeCopy(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query PublicationForEdit($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      publicationTypeId\n    }\n  }\n"): (typeof documents)["\n  query PublicationForEdit($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      publicationTypeId\n    }\n  }\n"];
+export function graphql(source: "\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query CopiesByPublication($publicationId: Int) {\n    copies(publicationId: $publicationId) {\n      id\n      publicationId\n      status\n      createdAt\n      updatedAt\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation UpdatePublication($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"): (typeof documents)["\n  mutation UpdatePublication($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"];
+export function graphql(source: "\n  mutation CreatePublicationForm($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"): (typeof documents)["\n  mutation CreatePublicationForm($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Publication($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      coverUrl\n      publicationTypeId\n      publicationType {\n        id\n        description\n      }\n      authors {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query Publication($id: Int!) {\n    publication(id: $id) {\n      id\n      title\n      publicationYear\n      isbn\n      publisher\n      edition\n      coverUrl\n      publicationTypeId\n      publicationType {\n        id\n        description\n      }\n      authors {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation RemovePublication($id: Int!) {\n    removePublication(id: $id)\n  }\n"): (typeof documents)["\n  mutation RemovePublication($id: Int!) {\n    removePublication(id: $id)\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query PublicationTypes {\n    publicationTypes {\n      id\n      description\n    }\n  }\n"): (typeof documents)["\n  query PublicationTypes {\n    publicationTypes {\n      id\n      description\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation CreatePublication($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"): (typeof documents)["\n  mutation CreatePublication($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {\n    publications(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        title\n        publicationYear\n        isbn\n        publisher\n        edition\n        coverUrl\n        publicationTypeId\n        publicationType {\n          id\n          description\n        }\n        authors {\n          id\n          name\n        }\n        createdAt\n        updatedAt\n      }\n      total\n      page\n      totalPages\n    }\n  }\n"): (typeof documents)["\n  query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {\n    publications(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        title\n        publicationYear\n        isbn\n        publisher\n        edition\n        coverUrl\n        publicationTypeId\n        publicationType {\n          id\n          description\n        }\n        authors {\n          id\n          name\n        }\n        createdAt\n        updatedAt\n      }\n      total\n      page\n      totalPages\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query Loan($id: Int!) {\n    loan(id: $id) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      createdAt\n      updatedAt\n      user {\n        id\n        fullName\n        email\n      }\n      copy {\n        id\n        publicationId\n        status\n      }\n    }\n  }\n"): (typeof documents)["\n  query Loan($id: Int!) {\n    loan(id: $id) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      createdAt\n      updatedAt\n      user {\n        id\n        fullName\n        email\n      }\n      copy {\n        id\n        publicationId\n        status\n      }\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n"): (typeof documents)["\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n"): (typeof documents)["\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n"];
+export function graphql(source: "\n  mutation UpdatePublicationForm($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"): (typeof documents)["\n  mutation UpdatePublicationForm($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -149,7 +105,15 @@ export function graphql(source: "\n  query AvailableCopies {\n    copies(status:
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n"): (typeof documents)["\n  mutation NewLoan($input: CreateLoanInput!) {\n    createLoan(input: $input) {\n      id\n      copyId\n      userId\n      operatorId\n      loanDateTime\n      expectedReturnDate\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  query LoansPage($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        userId\n        operatorId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        createdAt\n        updatedAt\n        user {\n          id\n          fullName\n          email\n        }\n        copy {\n          id\n          publicationId\n          status\n        }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n"): (typeof documents)["\n  query LoansPage($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        userId\n        operatorId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        createdAt\n        updatedAt\n        user {\n          id\n          fullName\n          email\n        }\n        copy {\n          id\n          publicationId\n          status\n        }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n"): (typeof documents)["\n  mutation ReturnLoan($input: CreateReturnInput!) {\n    createReturn(input: $input) {\n      id\n      loanId\n      returnDate\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
