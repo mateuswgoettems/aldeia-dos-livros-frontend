@@ -1,0 +1,50 @@
+query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {
+  publications(pagination: $pagination, filter: $filter) {
+    items {
+      id
+      title
+      publicationYear
+      isbn
+      publisher
+      edition
+      coverUrl
+      publicationTypeId
+      publicationType {
+        id
+        description
+      }
+      authors {
+        id
+        name
+      }
+      createdAt
+      updatedAt
+    }
+    total
+    page
+    totalPages
+  }
+}
+
+query Publication($id: Int!) {
+  publication(id: $id) {
+    id
+    title
+    publicationYear
+    isbn
+    publisher
+    edition
+    coverUrl
+    publicationTypeId
+    publicationType {
+      id
+      description
+    }
+    authors {
+      id
+      name
+    }
+    createdAt
+    updatedAt
+  }
+}
