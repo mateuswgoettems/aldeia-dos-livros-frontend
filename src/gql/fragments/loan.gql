@@ -1,0 +1,25 @@
+fragment LoanFields on Loan {
+  id
+  loanDateTime
+  expectedReturnDate
+  isOverdue
+  operatorId
+  copyId
+  userId
+  user {
+    id
+    fullName
+    email
+  }
+  copy {
+    id
+    status
+    publicationId
+  }
+  operator {
+    id
+    fullName
+  }
+  createdAt
+  updatedAt
+}

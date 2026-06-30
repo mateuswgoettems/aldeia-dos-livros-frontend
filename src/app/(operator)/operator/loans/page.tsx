@@ -1,41 +1,11 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { graphql } from '@/gql/__generated__'
-import Link from 'next/link'
-import { Plus } from 'lucide-react'
+import { LoansDocument } from '@/gql/__generated__/graphql'
 import { Badge } from '@/components/ui/Badge'
+import Link from 'next/link'
+import { format } from 'date-fns'
+import { Plus } from 'lucide-react'
 
-const LoansDocument = graphql(`
-  query LoansPage($pagination: PaginationInput, $filter: LoanFilterInput) {
-    loans(pagination: $pagination, filter: $filter) {
-      items {
-        id
-        copyId
-        userId
-        operatorId
-        loanDateTime
-        expectedReturnDate
-        isOverdue
-        createdAt
-        updatedAt
-        user {
-          id
-          fullName
-          email
-        }
-        copy {
-          id
-          publicationId
-          status
-        }
-      }
-      total
-      page
-      totalPages
-    }
-  }
-`)
-
-interface SearchParams { page?: string }
+interface SearchParams { page?: string; filter?: string }
 
 export default async function LoansPage({
   searchParams,
@@ -44,10 +14,15 @@ export default async function LoansPage({
 }) {
   const params = await searchParams
   const page = Number(params.page ?? 1)
+  const filter = params.filter
+
   const client = await getApolloClient()
   const { data } = await client.query({
     query: LoansDocument,
-    variables: { pagination: { page, limit: 20 } },
+    variables: {
+      pagination: { page, limit: 20 },
+      filter: filter === 'active' ? { status: 'ACTIVE' } : undefined,
+    },
   })
 
   const { items, total, totalPages } = data.loans
@@ -68,45 +43,55 @@ export default async function LoansPage({
         </Link>
       </div>
 
+      <div className="flex gap-2 mb-6">
+        {[
+          { label: 'All', value: '' },
+          { label: 'Active', value: 'active' },
+        ].map(({ label, value }) => (
+          <Link
+            key={value}
+            href={`?filter=${value}`}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              (filter ?? '') === value
+                ? 'bg-[#C4522A] text-white'
+                : 'border border-[#E8C4A0] text-[#2C1810] hover:bg-[#F2EDE3]'
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </div>
+
       <div className="bg-white rounded-xl border border-[#E8C4A0] overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-[#F2EDE3] border-b border-[#E8C4A0]">
             <tr>
               <th className="text-left px-4 py-3 font-medium text-[#2C1810]">User</th>
               <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Copy</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Loaned</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Due</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Loaned on</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Expected return</th>
               <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Status</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F2EDE3]">
-            {items.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-12 text-center text-[#7A4419]">No loans found.</td>
-              </tr>
-            )}
             {items.map((loan) => (
-              <tr key={loan.id} className={`hover:bg-[#FAF7F2] transition-colors${loan.isOverdue ? ' bg-red-50' : ''}`}>
-                <td className="px-4 py-3 text-[#2C1810]">{loan.user?.fullName ?? `User #${loan.userId}`}</td>
-                <td className="px-4 py-3 text-[#7A4419]">Copy #{loan.copyId}</td>
+              <tr key={loan.id} className="hover:bg-[#FAF7F2]">
+                <td className="px-4 py-3 text-[#2C1810]">{loan.user?.fullName ?? '—'}</td>
+                <td className="px-4 py-3 text-[#7A4419]">#{loan.copyId}</td>
                 <td className="px-4 py-3 text-[#7A4419]">
-                  {new Date(loan.loanDateTime as string).toLocaleDateString()}
+                  {format(new Date(loan.loanDateTime as string), 'MMM dd, yyyy')}
                 </td>
                 <td className="px-4 py-3 text-[#7A4419]">
-                  {new Date(loan.expectedReturnDate as string).toLocaleDateString()}
+                  {format(new Date(loan.expectedReturnDate as string), 'MMM dd, yyyy')}
                 </td>
                 <td className="px-4 py-3">
-                  {loan.isOverdue ? (
-                    <Badge variant="error">Overdue</Badge>
-                  ) : loan.copy?.status === 'BORROWED' ? (
-                    <Badge variant="warning">Active</Badge>
-                  ) : (
-                    <Badge variant="success">Returned</Badge>
-                  )}
+                  <Badge variant={loan.isOverdue ? 'error' : 'success'}>
+                    {loan.isOverdue ? 'Overdue' : 'Active'}
+                  </Badge>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Link href={`/operator/loans/${loan.id}`} className="text-[#C4522A] hover:underline text-sm">
+                  <Link href={`/operator/loans/${loan.id}`} className="text-[#C4522A] hover:underline">
                     View
                   </Link>
                 </td>
@@ -114,6 +99,9 @@ export default async function LoansPage({
             ))}
           </tbody>
         </table>
+        {items.length === 0 && (
+          <p className="text-center py-12 text-[#7A4419]">No loans found.</p>
+        )}
       </div>
 
       {totalPages > 1 && (
@@ -121,12 +109,14 @@ export default async function LoansPage({
           <span className="text-[#7A4419]">Page {page} of {totalPages}</span>
           <div className="flex gap-2">
             {page > 1 && (
-              <Link href={`?page=${page - 1}`} className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]">
+              <Link href={`?page=${page - 1}${filter ? `&filter=${filter}` : ''}`}
+                className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]">
                 Previous
               </Link>
             )}
             {page < totalPages && (
-              <Link href={`?page=${page + 1}`} className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]">
+              <Link href={`?page=${page + 1}${filter ? `&filter=${filter}` : ''}`}
+                className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]">
                 Next
               </Link>
             )}
