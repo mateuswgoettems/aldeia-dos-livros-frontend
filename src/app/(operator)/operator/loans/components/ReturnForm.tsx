@@ -4,19 +4,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { useMutation } from '@apollo/client'
-import { graphql } from '@/gql/__generated__'
+import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { returnSchema, type ReturnFormValues } from '../validators/return'
-
-const CreateReturnMutation = graphql(`
-  mutation ReturnLoan($input: CreateReturnInput!) {
-    createReturn(input: $input) {
-      id
-      loanId
-      returnDate
-    }
-  }
-`)
+import { CreateReturnDocument } from '@/gql/__generated__/graphql'
 
 interface ReturnFormProps {
   loanId: number
@@ -25,22 +16,13 @@ interface ReturnFormProps {
 
 export function ReturnForm({ loanId, operatorId }: ReturnFormProps) {
   const router = useRouter()
-  const [createReturn] = useMutation(CreateReturnMutation, {
-    refetchQueries: ['LoansPage'],
-  })
+  const [createReturn] = useMutation(CreateReturnDocument)
 
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
-  } = useForm<ReturnFormValues>({
+  const today = new Date().toISOString().split('T')[0]
+
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<ReturnFormValues>({
     resolver: zodResolver(returnSchema),
-    defaultValues: {
-      loanId,
-      operatorId,
-      returnDate: new Date().toISOString().slice(0, 10),
-    },
+    defaultValues: { loanId, operatorId, returnDate: today },
   })
 
   const onSubmit = async (values: ReturnFormValues) => {
@@ -50,33 +32,29 @@ export function ReturnForm({ loanId, operatorId }: ReturnFormProps) {
           input: {
             loanId: values.loanId,
             operatorId: values.operatorId,
-            returnDate: new Date(values.returnDate).toISOString(),
+            returnDate: values.returnDate,
           },
         },
       })
       router.push('/operator/loans')
       router.refresh()
     } catch (err: unknown) {
-      setError('root', { message: err instanceof Error ? err.message : 'Failed to register return' })
+      setError('root', { message: err instanceof Error ? err.message : 'An error occurred' })
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-xs">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="returnDate" className="text-sm font-medium text-[#2C1810]">Return Date</label>
-        <input
-          id="returnDate"
-          type="date"
-          className="rounded-lg border border-[#E8C4A0] px-3 py-2 text-sm text-[#2C1810] focus:outline-none focus:border-[#C4522A]"
-          {...register('returnDate')}
-        />
-        {errors.returnDate && <p className="text-xs text-red-500">{errors.returnDate.message}</p>}
-      </div>
-
-      {errors.root && <p role="alert" className="text-sm text-red-500">{errors.root.message}</p>}
-
-      <Button type="submit" loading={isSubmitting}>Confirm Return</Button>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-sm">
+      <Input
+        label="Return Date"
+        type="date"
+        error={errors.returnDate?.message}
+        {...register('returnDate')}
+      />
+      {errors.root && (
+        <p role="alert" className="text-sm text-red-500">{errors.root.message}</p>
+      )}
+      <Button type="submit" loading={isSubmitting}>Register Return</Button>
     </form>
   )
 }
