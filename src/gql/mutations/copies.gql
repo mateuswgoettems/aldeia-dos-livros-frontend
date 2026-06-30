@@ -1,0 +1,21 @@
+mutation CreateCopy($input: CreateCopyInput!) {
+  createCopy(input: $input) {
+    id
+    publicationId
+    status
+    createdAt
+  }
+}
+
+mutation UpdateCopy($id: Int!, $input: UpdateCopyInput!) {
+  updateCopy(id: $id, input: $input) {
+    id
+    publicationId
+    status
+    updatedAt
+  }
+}
+
+mutation RemoveCopy($id: Int!) {
+  removeCopy(id: $id)
+}
