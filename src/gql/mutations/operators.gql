@@ -1,0 +1,23 @@
+mutation CreateOperator($input: CreateOperatorInput!) {
+  createOperator(input: $input) {
+    id
+    email
+    username
+    fullName
+    createdAt
+  }
+}
+
+mutation UpdateOperator($id: Int!, $input: UpdateOperatorInput!) {
+  updateOperator(id: $id, input: $input) {
+    id
+    email
+    username
+    fullName
+    updatedAt
+  }
+}
+
+mutation RemoveOperator($id: Int!) {
+  removeOperator(id: $id)
+}

@@ -1,0 +1,21 @@
+query Operators {
+  operators {
+    id
+    email
+    username
+    fullName
+    createdAt
+    updatedAt
+  }
+}
+
+query Operator($id: Int!) {
+  operator(id: $id) {
+    id
+    email
+    username
+    fullName
+    createdAt
+    updatedAt
+  }
+}
