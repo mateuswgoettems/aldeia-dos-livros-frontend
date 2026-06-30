@@ -1,0 +1,19 @@
+mutation CreatePublication($input: CreatePublicationInput!) {
+  createPublication(input: $input) {
+    id
+    title
+    publicationYear
+  }
+}
+
+mutation UpdatePublication($id: Int!, $input: UpdatePublicationInput!) {
+  updatePublication(id: $id, input: $input) {
+    id
+    title
+    publicationYear
+  }
+}
+
+mutation RemovePublication($id: Int!) {
+  removePublication(id: $id)
+}
