@@ -68,6 +68,9 @@ export default function PublicationDetailPage({ params }: { params: Promise<{ id
           <h1 className="mt-1 text-2xl font-bold text-gray-900">{pub.title}</h1>
         </div>
         <div className="flex gap-2">
+          <Link href={`/operator/catalog/${pub.id}/copies`}>
+            <Button variant="secondary">Copies</Button>
+          </Link>
           <Link href={`/operator/catalog/${pub.id}/edit`}>
             <Button variant="secondary">Edit</Button>
           </Link>
