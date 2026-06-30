@@ -1,25 +1,7 @@
 query Loans($pagination: PaginationInput, $filter: LoanFilterInput) {
   loans(pagination: $pagination, filter: $filter) {
     items {
-      id
-      copyId
-      userId
-      operatorId
-      loanDateTime
-      expectedReturnDate
-      isOverdue
-      createdAt
-      updatedAt
-      user {
-        id
-        fullName
-        email
-      }
-      copy {
-        id
-        publicationId
-        status
-      }
+      ...LoanFields
     }
     total
     page
@@ -29,24 +11,6 @@ query Loans($pagination: PaginationInput, $filter: LoanFilterInput) {
 
 query Loan($id: Int!) {
   loan(id: $id) {
-    id
-    copyId
-    userId
-    operatorId
-    loanDateTime
-    expectedReturnDate
-    isOverdue
-    createdAt
-    updatedAt
-    user {
-      id
-      fullName
-      email
-    }
-    copy {
-      id
-      publicationId
-      status
-    }
+    ...LoanFields
   }
 }

@@ -1,0 +1,7 @@
+mutation CreateReturn($input: CreateReturnInput!) {
+  createReturn(input: $input) {
+    id
+    returnDate
+    loanId
+  }
+}
