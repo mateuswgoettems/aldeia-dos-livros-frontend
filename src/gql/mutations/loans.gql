@@ -1,0 +1,18 @@
+mutation CreateLoan($input: CreateLoanInput!) {
+  createLoan(input: $input) {
+    id
+    copyId
+    userId
+    operatorId
+    loanDateTime
+    expectedReturnDate
+  }
+}
+
+mutation CreateReturn($input: CreateReturnInput!) {
+  createReturn(input: $input) {
+    id
+    loanId
+    returnDate
+  }
+}
