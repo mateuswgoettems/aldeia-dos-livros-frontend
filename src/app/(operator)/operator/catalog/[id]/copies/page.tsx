@@ -1,20 +1,8 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { graphql } from '@/gql/__generated__'
-import Link from 'next/link'
+import { PublicationDocument, CopiesDocument } from '@/gql/__generated__/graphql'
 import { CopyList } from './components/CopyList'
 import { AddCopyForm } from './components/AddCopyForm'
-
-const CopiesDocument = graphql(`
-  query CopiesByPublication($publicationId: Int) {
-    copies(publicationId: $publicationId) {
-      id
-      publicationId
-      status
-      createdAt
-      updatedAt
-    }
-  }
-`)
+import Link from 'next/link'
 
 export default async function CopiesPage({
   params,
@@ -22,27 +10,35 @@ export default async function CopiesPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const publicationId = Number(id)
+  const pubId = Number(id)
   const client = await getApolloClient()
-  const { data } = await client.query({
-    query: CopiesDocument,
-    variables: { publicationId },
-  })
-  const copies = data.copies
+
+  const [pubResult, copiesResult] = await Promise.all([
+    client.query({ query: PublicationDocument, variables: { id: pubId } }),
+    client.query({ query: CopiesDocument, variables: { filter: { publicationId: pubId } } }),
+  ])
+
+  const pub = pubResult.data.publication
+  const copies = copiesResult.data.copies
 
   return (
     <div className="p-8">
+      <Link
+        href={`/operator/catalog/${pubId}`}
+        className="text-sm text-[#C4522A] hover:underline mb-4 block"
+      >
+        ← {pub.title}
+      </Link>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <Link href={`/operator/catalog/${id}`} className="text-sm text-[#C4522A] hover:underline mb-2 block">
-            ← Publication
-          </Link>
           <h1 className="font-serif text-3xl text-[#2C1810]">Copies</h1>
           <p className="text-[#7A4419] text-sm mt-1">{copies.length} cop{copies.length === 1 ? 'y' : 'ies'}</p>
         </div>
-        <AddCopyForm publicationId={publicationId} />
+        <AddCopyForm publicationId={pubId} />
       </div>
-      <CopyList copies={copies} publicationId={publicationId} />
+      <div className="bg-white rounded-xl border border-[#E8C4A0] overflow-hidden">
+        <CopyList copies={copies} publicationId={pubId} />
+      </div>
     </div>
   )
 }
