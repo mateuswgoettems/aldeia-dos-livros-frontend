@@ -1,0 +1,16 @@
+query Loans($pagination: PaginationInput, $filter: LoanFilterInput) {
+  loans(pagination: $pagination, filter: $filter) {
+    items {
+      ...LoanFields
+    }
+    total
+    page
+    totalPages
+  }
+}
+
+query Loan($id: Int!) {
+  loan(id: $id) {
+    ...LoanFields
+  }
+}

@@ -1,0 +1,15 @@
+import { getSession } from '@/lib/auth/session'
+import { redirect } from 'next/navigation'
+import { LoanForm } from '../components/LoanForm'
+
+export default async function NewLoanPage() {
+  const session = await getSession()
+  if (!session) redirect('/login')
+
+  return (
+    <div className="p-8">
+      <h1 className="font-serif text-3xl text-[#2C1810] mb-6">New Loan</h1>
+      <LoanForm operatorId={session.sub} />
+    </div>
+  )
+}

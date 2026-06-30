@@ -1,0 +1,9 @@
+query Copies($filter: CopyFilterInput) {
+  copies(filter: $filter) {
+    id
+    status
+    publicationId
+    createdAt
+    updatedAt
+  }
+}

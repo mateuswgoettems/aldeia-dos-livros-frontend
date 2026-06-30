@@ -1,0 +1,44 @@
+import { getApolloClient } from '@/lib/apollo/client'
+import { PublicationDocument, CopiesDocument } from '@/gql/__generated__/graphql'
+import { CopyList } from './components/CopyList'
+import { AddCopyForm } from './components/AddCopyForm'
+import Link from 'next/link'
+
+export default async function CopiesPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
+  const pubId = Number(id)
+  const client = await getApolloClient()
+
+  const [pubResult, copiesResult] = await Promise.all([
+    client.query({ query: PublicationDocument, variables: { id: pubId } }),
+    client.query({ query: CopiesDocument, variables: { filter: { publicationId: pubId } } }),
+  ])
+
+  const pub = pubResult.data.publication
+  const copies = copiesResult.data.copies
+
+  return (
+    <div className="p-8">
+      <Link
+        href={`/operator/catalog/${pubId}`}
+        className="text-sm text-[#C4522A] hover:underline mb-4 block"
+      >
+        ← {pub.title}
+      </Link>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="font-serif text-3xl text-[#2C1810]">Copies</h1>
+          <p className="text-[#7A4419] text-sm mt-1">{copies.length} cop{copies.length === 1 ? 'y' : 'ies'}</p>
+        </div>
+        <AddCopyForm publicationId={pubId} />
+      </div>
+      <div className="bg-white rounded-xl border border-[#E8C4A0] overflow-hidden">
+        <CopyList copies={copies} publicationId={pubId} />
+      </div>
+    </div>
+  )
+}

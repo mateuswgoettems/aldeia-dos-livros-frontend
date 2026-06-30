@@ -1,0 +1,9 @@
+mutation CreateLoan($input: CreateLoanInput!) {
+  createLoan(input: $input) {
+    id
+    loanDateTime
+    expectedReturnDate
+    userId
+    copyId
+  }
+}
