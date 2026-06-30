@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { decodeJwtPayload } from '@/lib/auth/session'
 
-export function proxy(req: NextRequest) {
+export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   if (!pathname.startsWith('/operator')) {
