@@ -9,7 +9,7 @@ const navLinks = [
   { href: '/', label: 'Início' },
   { href: '/catalogo', label: 'Catálogo' },
   { href: '/minha-area', label: 'Minha Área' },
-  { href: '/admin', label: 'Admin' },
+  { href: '/operator', label: 'Operator' },
 ]
 
 function getCookie(name: string): string | undefined {
@@ -27,7 +27,12 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
 
   useEffect(() => {
-    setIsLoggedIn(!!getCookie('access_token'))
+    const loggedIn = !!getCookie('access_token')
+    if (loggedIn !== isLoggedIn) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsLoggedIn(loggedIn)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
   const handleLogout = async () => {
