@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { BookOpen, User, LayoutDashboard, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { BookOpen, User, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
+import { useState, useEffect } from 'react'
 
 const navLinks = [
   { href: '/', label: 'Início' },
@@ -12,9 +12,30 @@ const navLinks = [
   { href: '/admin', label: 'Admin' },
 ]
 
+function getCookie(name: string): string | undefined {
+  if (typeof document === 'undefined') return undefined
+  return document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`))
+    ?.split('=')[1]
+}
+
 export default function Navbar() {
   const pathname = usePathname()
+  const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+
+  useEffect(() => {
+    setIsLoggedIn(!!getCookie('access_token'))
+  }, [pathname])
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' })
+    setIsLoggedIn(false)
+    router.push('/')
+    router.refresh()
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-[#2C1810] shadow-lg">
@@ -50,13 +71,32 @@ export default function Navbar() {
 
           {/* Right actions */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/login"
-              className="flex items-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-            >
-              <User size={16} />
-              Entrar
-            </Link>
+            {isLoggedIn ? (
+              <>
+                <Link
+                  href="/operator"
+                  className="flex items-center gap-2 text-[#E8C4A0] hover:text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-[#3D2314]"
+                >
+                  <LayoutDashboard size={16} />
+                  Dashboard
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 bg-[#3D2314] hover:bg-[#5C3317] text-[#E8C4A0] hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  <LogOut size={16} />
+                  Sair
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+              >
+                <User size={16} />
+                Entrar
+              </Link>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -87,6 +127,33 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
+            {isLoggedIn ? (
+              <>
+                <Link
+                  href="/operator"
+                  onClick={() => setMenuOpen(false)}
+                  className="px-4 py-3 rounded-md text-sm font-medium text-[#E8C4A0] hover:text-white hover:bg-[#5C3317] transition-colors flex items-center gap-2"
+                >
+                  <LayoutDashboard size={16} />
+                  Dashboard
+                </Link>
+                <button
+                  onClick={() => { setMenuOpen(false); handleLogout() }}
+                  className="px-4 py-3 rounded-md text-sm font-medium text-[#E8C4A0] hover:text-white hover:bg-[#5C3317] transition-colors flex items-center gap-2 text-left"
+                >
+                  <LogOut size={16} />
+                  Sair
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMenuOpen(false)}
+                className="px-4 py-3 rounded-md text-sm font-medium text-[#E8C4A0] hover:text-white hover:bg-[#5C3317] transition-colors"
+              >
+                Entrar
+              </Link>
+            )}
           </nav>
         </div>
       )}
