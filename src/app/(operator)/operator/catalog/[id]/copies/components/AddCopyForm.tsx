@@ -1,39 +1,24 @@
 'use client'
 
-import { useState } from 'react'
 import { useMutation } from '@apollo/client'
-import { graphql } from '@/gql/__generated__'
 import { Button } from '@/components/ui/Button'
+import { CreateCopyDocument, CopiesDocument } from '@/gql/__generated__/graphql'
+import { useState } from 'react'
 
-const CreateCopyMutation = graphql(`
-  mutation CreateCopyForPublication($input: CreateCopyInput!) {
-    createCopy(input: $input) {
-      id
-      publicationId
-      status
-      createdAt
-    }
-  }
-`)
-
-interface AddCopyFormProps {
-  publicationId: number
-}
-
-export function AddCopyForm({ publicationId }: AddCopyFormProps) {
+export function AddCopyForm({ publicationId }: { publicationId: number }) {
   const [error, setError] = useState<string | null>(null)
-  const [createCopy, { loading }] = useMutation(CreateCopyMutation, {
-    refetchQueries: ['CopiesByPublication'],
+  const [createCopy, { loading }] = useMutation(CreateCopyDocument, {
+    refetchQueries: [{ query: CopiesDocument, variables: { filter: { publicationId } } }],
     onError: (err) => setError(err.message),
   })
 
-  const handleAdd = async () => {
+  const handleAdd = () => {
     setError(null)
-    await createCopy({ variables: { input: { publicationId, status: 'AVAILABLE' } } })
+    createCopy({ variables: { input: { publicationId, status: 'AVAILABLE' } } })
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-4">
       <Button onClick={handleAdd} loading={loading}>
         Add Copy
       </Button>
