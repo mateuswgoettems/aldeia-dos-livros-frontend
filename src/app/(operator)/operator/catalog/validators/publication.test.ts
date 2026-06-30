@@ -34,4 +34,17 @@ describe('publicationSchema', () => {
     const result = publicationSchema.safeParse({ ...valid, publicationYear: 999 })
     expect(result.success).toBe(false)
   })
+
+  it('accepts optional isbn when provided in valid format', () => {
+    const result = publicationSchema.safeParse({
+      ...valid,
+      isbn: '978-3-16-148410-0',
+    })
+    expect(result.success).toBe(true)
+  })
+
+  it('rejects invalid isbn', () => {
+    const result = publicationSchema.safeParse({ ...valid, isbn: 'not-an-isbn' })
+    expect(result.success).toBe(false)
+  })
 })
