@@ -1,0 +1,6 @@
+mutation CreatePublicationType($input: CreatePublicationTypeInput!) {
+  createPublicationType(input: $input) {
+    id
+    description
+  }
+}
