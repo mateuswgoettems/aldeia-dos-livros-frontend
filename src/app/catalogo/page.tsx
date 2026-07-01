@@ -10,13 +10,20 @@ export default async function CatalogPage() {
     client.query({ query: CopiesDocument }),
   ])
 
-  const publications = publicationsRes.status === 'fulfilled'
-    ? (publicationsRes.value.data?.publications?.items ?? [])
-    : []
+  if (publicationsRes.status === 'rejected') {
+    console.error('[CatalogPage] publications query failed:', publicationsRes.reason)
+    throw new Error('Não foi possível carregar o catálogo. Tente novamente.')
+  }
+
+  const publications = publicationsRes.value.data?.publications?.items ?? []
 
   const copies = copiesRes.status === 'fulfilled'
     ? (copiesRes.value.data?.copies ?? [])
     : []
+
+  if (copiesRes.status === 'rejected') {
+    console.error('[CatalogPage] copies query failed:', copiesRes.reason)
+  }
 
   const copyCountByPublication = copies.reduce<Record<number, { total: number; available: number }>>((acc, copy) => {
     if (!acc[copy.publicationId]) acc[copy.publicationId] = { total: 0, available: 0 }
