@@ -6,7 +6,7 @@ export default async function CatalogPage() {
   const client = await getApolloClient()
 
   const [publicationsRes, copiesRes] = await Promise.allSettled([
-    client.query({ query: PublicationsDocument, variables: { pagination: { page: 1, limit: 200 } } }),
+    client.query({ query: PublicationsDocument, variables: { pagination: { page: 1, limit: 100 } } }),
     client.query({ query: CopiesDocument }),
   ])
 
