@@ -1,17 +1,25 @@
 import { z } from 'zod'
 
+const PASSWORD_REGEX = /((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/
+
+const passwordField = z
+  .string()
+  .min(6, 'Password must be at least 6 characters')
+  .max(32)
+  .regex(PASSWORD_REGEX, 'Password must contain uppercase, lowercase and a number or special character')
+
 export const createOperatorSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required'),
-  username: z.string().min(3, 'Username must be at least 3 characters'),
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  fullName: z.string().min(1, 'Full name is required').max(60),
+  username: z.string().min(3, 'Username must be at least 3 characters').max(20),
+  email: z.string().email('Invalid email address').max(80),
+  password: passwordField,
 })
 
 export const updateOperatorSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required').optional(),
-  username: z.string().min(3, 'Username must be at least 3 characters').optional(),
-  email: z.string().email('Invalid email address').optional(),
-  password: z.string().min(8, 'Password must be at least 8 characters').optional(),
+  fullName: z.string().min(1, 'Full name is required').max(60).optional(),
+  username: z.string().min(3, 'Username must be at least 3 characters').max(20).optional(),
+  email: z.string().email('Invalid email address').max(80).optional(),
+  password: passwordField.optional().or(z.literal('')),
 })
 
 export type CreateOperatorFormData = z.infer<typeof createOperatorSchema>
