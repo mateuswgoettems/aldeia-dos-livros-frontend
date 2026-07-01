@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react'
 import { CopyList } from './CopyList'
 
 const copies = [
-  { id: 1, status: 'AVAILABLE', publicationId: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-  { id: 2, status: 'BORROWED', publicationId: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  { id: 1, code: '00001', status: 'AVAILABLE', publicationId: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  { id: 2, code: '00002', status: 'BORROWED', publicationId: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
 ]
 
 vi.mock('@apollo/client', async (importOriginal) => {
