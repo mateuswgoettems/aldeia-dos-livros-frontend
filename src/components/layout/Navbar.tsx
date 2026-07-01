@@ -9,7 +9,6 @@ const navLinks = [
   { href: '/', label: 'Início' },
   { href: '/catalogo', label: 'Catálogo' },
   { href: '/minha-area', label: 'Minha Área' },
-  { href: '/operator', label: 'Operator' },
 ]
 
 function getCookie(name: string): string | undefined {
