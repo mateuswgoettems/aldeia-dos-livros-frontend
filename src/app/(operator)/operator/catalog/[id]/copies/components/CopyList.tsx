@@ -7,6 +7,7 @@ import { UpdateCopyDocument, CopiesDocument } from '@/gql/__generated__/graphql'
 
 interface Copy {
   id: number
+  code: string
   status: string
   publicationId: number
   createdAt: unknown
@@ -36,7 +37,7 @@ export function CopyList({ copies, publicationId }: CopyListProps) {
     <table className="w-full text-sm">
       <thead className="bg-[#F2EDE3] border-b border-[#E8C4A0]">
         <tr>
-          <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Copy ID</th>
+          <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Code</th>
           <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Status</th>
           <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Added</th>
           <th className="px-4 py-3" />
@@ -45,7 +46,7 @@ export function CopyList({ copies, publicationId }: CopyListProps) {
       <tbody className="divide-y divide-[#F2EDE3]">
         {copies.map((copy) => (
           <tr key={copy.id} className="hover:bg-[#FAF7F2]">
-            <td className="px-4 py-3 text-[#2C1810]">#{copy.id}</td>
+            <td className="px-4 py-3 font-mono text-[#2C1810]">{copy.code}</td>
             <td className="px-4 py-3">
               <Badge variant={STATUS_VARIANT[copy.status] ?? 'default'}>
                 {copy.status}
