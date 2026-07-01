@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -15,7 +15,6 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 function LoginForm() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const redirect = searchParams.get('redirect') ?? '/operator'
   const [serverError, setServerError] = useState<string | null>(null)
@@ -42,7 +41,7 @@ function LoginForm() {
       return
     }
 
-    router.push(redirect)
+    window.location.href = redirect
   }
 
   return (
