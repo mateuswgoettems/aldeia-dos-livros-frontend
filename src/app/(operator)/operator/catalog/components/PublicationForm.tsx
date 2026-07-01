@@ -126,7 +126,6 @@ export function PublicationForm({ publicationId, defaultValues }: PublicationFor
               publisher: values.publisher || undefined,
               edition: values.edition || undefined,
               publicationTypeId: values.publicationTypeId,
-              authors: [],
             },
           },
         })
