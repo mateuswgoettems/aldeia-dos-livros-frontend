@@ -3,18 +3,24 @@ import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { UsersTable } from './UsersTable'
 
-const { setActiveMock, removeMock } = vi.hoisted(() => ({
+const { setActiveMock, removeMock, updateMock } = vi.hoisted(() => ({
   setActiveMock: vi.fn(),
   removeMock: vi.fn(),
+  updateMock: vi.fn(),
 }))
 
 vi.mock('@apollo/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@apollo/client')>()
+  const mocks: Record<string, ReturnType<typeof vi.fn>> = {
+    SetUserActive: setActiveMock,
+    RemoveUser: removeMock,
+    UpdateUser: updateMock,
+  }
   return {
     ...actual,
     useMutation: (doc: { definitions: { name?: { value: string } }[] }) => {
-      const name = doc.definitions[0]?.name?.value
-      return [name === 'SetUserActive' ? setActiveMock : removeMock, { loading: false }]
+      const name = doc.definitions[0]?.name?.value ?? ''
+      return [mocks[name] ?? vi.fn(), { loading: false }]
     },
   }
 })
@@ -52,6 +58,7 @@ describe('UsersTable', () => {
   beforeEach(() => {
     setActiveMock.mockReset().mockResolvedValue({ data: {} })
     removeMock.mockReset().mockResolvedValue({ data: {} })
+    updateMock.mockReset().mockResolvedValue({ data: {} })
   })
 
   afterEach(() => {
@@ -119,6 +126,52 @@ describe('UsersTable', () => {
     await user.click(screen.getAllByRole('button', { name: /delete/i })[0])
 
     expect(removeMock).not.toHaveBeenCalled()
+  })
+
+  it('resets the password with a generated provisional password and shows it once', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => true))
+    const user = userEvent.setup()
+    render(<UsersTable users={users} />)
+
+    await user.click(screen.getAllByRole('button', { name: /reset password/i })[0])
+
+    await waitFor(() => expect(updateMock).toHaveBeenCalled())
+    const { variables } = updateMock.mock.calls[0][0] as {
+      variables: { id: number; input: { password: string; mustChangePassword: boolean } }
+    }
+    expect(variables.id).toBe(1)
+    expect(variables.input.mustChangePassword).toBe(true)
+    expect(variables.input.password).toHaveLength(12)
+    expect(variables.input.password).toMatch(
+      /((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/,
+    )
+
+    const panel = await screen.findByRole('status')
+    expect(panel).toHaveTextContent(variables.input.password)
+    expect(panel).toHaveTextContent(/Ada Lovelace/)
+  })
+
+  it('does not reset the password when the confirmation is dismissed', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => false))
+    const user = userEvent.setup()
+    render(<UsersTable users={users} />)
+
+    await user.click(screen.getAllByRole('button', { name: /reset password/i })[0])
+
+    expect(updateMock).not.toHaveBeenCalled()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('shows the backend error when the reset fails', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => true))
+    updateMock.mockRejectedValue(new Error('User #1 not found'))
+    const user = userEvent.setup()
+    render(<UsersTable users={users} />)
+
+    await user.click(screen.getAllByRole('button', { name: /reset password/i })[0])
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not found/)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('shows the backend error when deletion is blocked', async () => {
