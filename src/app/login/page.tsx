@@ -42,8 +42,13 @@ function LoginForm() {
       return
     }
 
-    const data = (await res.json()) as { entityType: string }
-    window.location.assign(resolveLoginRedirect(data.entityType, redirect))
+    const data = (await res.json()) as {
+      entityType: string
+      mustChangePassword?: boolean
+    }
+    window.location.assign(
+      resolveLoginRedirect(data.entityType, redirect, data.mustChangePassword),
+    )
   }
 
   return (
