@@ -4,11 +4,14 @@ import { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
+import { Copy, Check, X } from 'lucide-react'
 import {
   SetUserActiveDocument,
   RemoveUserDocument,
+  UpdateUserDocument,
   UsersPageQuery,
 } from '@/gql/__generated__/graphql'
+import { generatePassword } from '@/lib/auth/generate-password'
 
 type UserRow = UsersPageQuery['users']['items'][number]
 
@@ -18,12 +21,20 @@ const ROLE_BADGE: Record<string, string> = {
   STAFF: 'bg-amber-100 text-amber-800',
 }
 
+interface ResetInfo {
+  userName: string
+  password: string
+}
+
 export function UsersTable({ users }: { users: UserRow[] }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
+  const [resetInfo, setResetInfo] = useState<ResetInfo | null>(null)
+  const [copied, setCopied] = useState(false)
 
   const [setUserActive] = useMutation(SetUserActiveDocument)
   const [removeUser] = useMutation(RemoveUserDocument)
+  const [updateUser] = useMutation(UpdateUserDocument)
 
   const handleToggleActive = async (user: UserRow) => {
     setError(null)
@@ -46,12 +57,70 @@ export function UsersTable({ users }: { users: UserRow[] }) {
     }
   }
 
+  const handleResetPassword = async (user: UserRow) => {
+    setError(null)
+    setResetInfo(null)
+    if (!confirm(`Generate a new provisional password for "${user.fullName}"?`)) return
+    const password = generatePassword()
+    try {
+      await updateUser({
+        variables: {
+          id: user.id,
+          // Provisional: the user is forced to pick their own password on
+          // the next login (same flow as auto-generated registration).
+          input: { password, mustChangePassword: true },
+        },
+      })
+      setResetInfo({ userName: user.fullName, password })
+      setCopied(false)
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Operation failed')
+    }
+  }
+
+  const handleCopyPassword = async () => {
+    if (!resetInfo) return
+    await navigator.clipboard.writeText(resetInfo.password)
+    setCopied(true)
+  }
+
   return (
     <div>
       {error && (
         <p role="alert" className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2">
           {error}
         </p>
+      )}
+      {resetInfo && (
+        <div
+          role="status"
+          className="mb-3 flex flex-wrap items-center gap-3 text-sm text-[#2C1810] bg-amber-50 border border-amber-200 rounded-lg px-4 py-3"
+        >
+          <span>
+            New provisional password for <strong>{resetInfo.userName}</strong>:{' '}
+            <code className="font-mono bg-white border border-amber-200 rounded px-2 py-0.5">
+              {resetInfo.password}
+            </code>
+          </span>
+          <button
+            onClick={handleCopyPassword}
+            className="flex items-center gap-1 text-[#C4522A] hover:text-[#9E3F1F] font-medium transition-colors"
+          >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+          <span className="text-xs text-[#7A4419]">
+            Shown only once — the user must set a new password on next login.
+          </span>
+          <button
+            onClick={() => setResetInfo(null)}
+            aria-label="Dismiss"
+            className="ml-auto text-[#7A4419] hover:text-[#2C1810]"
+          >
+            <X size={16} />
+          </button>
+        </div>
       )}
       <div className="bg-white rounded-xl border border-[#E8D5C4] overflow-hidden">
         <table className="w-full text-sm">
@@ -91,6 +160,12 @@ export function UsersTable({ users }: { users: UserRow[] }) {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => handleResetPassword(user)}
+                      className="text-[#7A4419] hover:text-[#2C1810] font-medium transition-colors"
+                    >
+                      Reset password
+                    </button>
                     <button
                       onClick={() => handleToggleActive(user)}
                       className="text-[#C4522A] hover:text-[#9E3F1F] font-medium transition-colors"

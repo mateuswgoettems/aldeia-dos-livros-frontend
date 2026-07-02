@@ -16,3 +16,9 @@ mutation SetUserActive($id: Int!, $active: Boolean!) {
 mutation RemoveUser($id: Int!) {
   removeUser(id: $id)
 }
+
+mutation UpdateUser($id: Int!, $input: UpdateUserInput!) {
+  updateUser(id: $id, input: $input) {
+    id
+  }
+}
