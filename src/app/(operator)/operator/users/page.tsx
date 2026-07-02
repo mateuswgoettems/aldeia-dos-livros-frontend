@@ -2,15 +2,9 @@ import { getApolloClient } from '@/lib/apollo/client'
 import { UsersPageDocument } from '@/gql/__generated__/graphql'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
-import { format } from 'date-fns'
+import { UsersTable } from './components/UsersTable'
 
 const PAGE_SIZE = 20
-
-const ROLE_BADGE: Record<string, string> = {
-  STUDENT: 'bg-blue-100 text-blue-800',
-  PROFESSOR: 'bg-purple-100 text-purple-800',
-  STAFF: 'bg-amber-100 text-amber-800',
-}
 
 export default async function UsersPage({
   searchParams,
@@ -47,46 +41,7 @@ export default async function UsersPage({
       {users.length === 0 ? (
         <p className="text-[#7A4419] text-sm">No users registered yet.</p>
       ) : (
-        <div className="bg-white rounded-xl border border-[#E8D5C4] overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-[#FDF0EA] border-b border-[#E8D5C4]">
-              <tr>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Full Name</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Matrícula</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Email</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Role</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Status</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Created</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F0E4D8]">
-              {users.map((user) => (
-                <tr key={user.id} className="hover:bg-[#FDF8F5] transition-colors">
-                  <td className="px-4 py-3 text-[#2C1810] font-medium">{user.fullName}</td>
-                  <td className="px-4 py-3 text-[#5C3317]">{user.matricula}</td>
-                  <td className="px-4 py-3 text-[#5C3317]">{user.email}</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex text-xs font-semibold px-2 py-1 rounded-full ${ROLE_BADGE[user.role] ?? 'bg-gray-100 text-gray-800'}`}>
-                      {user.role}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex text-xs font-semibold px-2 py-1 rounded-full ${
-                        user.active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                      }`}
-                    >
-                      {user.active ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-[#7A4419]">
-                    {format(new Date(user.createdAt as string), 'dd/MM/yyyy')}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <UsersTable users={users} />
       )}
 
       {totalPages > 1 && (
