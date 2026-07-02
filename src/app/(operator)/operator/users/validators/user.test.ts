@@ -19,8 +19,7 @@ describe('createUserSchema', () => {
 
   it('accepts an empty or missing phone', () => {
     expect(createUserSchema.safeParse({ ...validInput, phone: '' }).success).toBe(true)
-    const { phone: _phone, ...withoutPhone } = validInput
-    expect(createUserSchema.safeParse(withoutPhone).success).toBe(true)
+    expect(createUserSchema.safeParse({ ...validInput, phone: undefined }).success).toBe(true)
   })
 
   it('rejects a weak password', () => {
