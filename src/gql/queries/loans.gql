@@ -14,3 +14,20 @@ query Loan($id: Int!) {
     ...LoanFields
   }
 }
+
+query MyLoans {
+  myLoans {
+    id
+    loanDateTime
+    expectedReturnDate
+    returnDate
+    isOverdue
+    copy {
+      id
+      publication {
+        id
+        title
+      }
+    }
+  }
+}
