@@ -6,3 +6,22 @@ query Me {
     createdAt
   }
 }
+
+query UsersPage($pagination: PaginationInput) {
+  users(pagination: $pagination) {
+    items {
+      id
+      cpf
+      matricula
+      fullName
+      username
+      email
+      role
+      active
+      createdAt
+    }
+    total
+    page
+    totalPages
+  }
+}
