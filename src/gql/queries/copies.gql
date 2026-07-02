@@ -1,6 +1,7 @@
 query Copies($filter: CopyFilterInput) {
   copies(filter: $filter) {
     id
+    code
     status
     publicationId
     createdAt

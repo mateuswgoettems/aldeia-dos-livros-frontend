@@ -1,12 +1,13 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useState, Suspense } from 'react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { resolveLoginRedirect } from '@/lib/auth/jwt'
 
 const schema = z.object({
   email: z.string().email('Invalid email address'),
@@ -15,9 +16,8 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 function LoginForm() {
-  const router = useRouter()
   const searchParams = useSearchParams()
-  const redirect = searchParams.get('redirect') ?? '/operator'
+  const redirect = searchParams.get('redirect')
   const [serverError, setServerError] = useState<string | null>(null)
 
   const {
@@ -42,7 +42,8 @@ function LoginForm() {
       return
     }
 
-    router.push(redirect)
+    const data = (await res.json()) as { entityType: string }
+    window.location.assign(resolveLoginRedirect(data.entityType, redirect))
   }
 
   return (
@@ -81,7 +82,7 @@ export default function LoginPage() {
           <h1 className="font-serif text-3xl text-[#2C1810]">
             Aldeia dos Livros
           </h1>
-          <p className="text-[#7A4419] mt-1 text-sm">Operator access</p>
+          <p className="text-[#7A4419] mt-1 text-sm">Acesse sua conta</p>
         </div>
         <div className="bg-white rounded-2xl border border-[#E8C4A0] p-8 shadow-sm">
           <h2 className="font-serif text-xl text-[#2C1810] mb-6">Sign in</h2>

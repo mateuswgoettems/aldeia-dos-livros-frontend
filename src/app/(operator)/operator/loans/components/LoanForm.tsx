@@ -3,17 +3,18 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { useMutation } from '@apollo/client'
+import { useMutation, useQuery } from '@apollo/client'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { loanSchema, type LoanFormValues } from '../validators/loan'
-import { CreateLoanDocument, LoansDocument } from '@/gql/__generated__/graphql'
+import { CreateLoanDocument, LoansDocument, AvailableCopiesDocument } from '@/gql/__generated__/graphql'
 
 export function LoanForm({ operatorId }: { operatorId: number }) {
   const router = useRouter()
   const [createLoan] = useMutation(CreateLoanDocument, {
     refetchQueries: [{ query: LoansDocument }],
   })
+  const { data: copiesData } = useQuery(AvailableCopiesDocument)
 
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<LoanFormValues>({
     resolver: zodResolver(loanSchema),
@@ -40,12 +41,21 @@ export function LoanForm({ operatorId }: { operatorId: number }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-lg">
-      <Input
-        label="Copy ID"
-        type="number"
-        error={errors.copyId?.message}
-        {...register('copyId', { valueAsNumber: true })}
-      />
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-[#2C1810]">Copy</label>
+        <select
+          className="border border-[#E8C4A0] rounded px-3 py-2 text-sm text-[#2C1810] bg-white font-mono"
+          {...register('copyId', { valueAsNumber: true })}
+        >
+          <option value="">Select a copy…</option>
+          {copiesData?.copies.map((copy) => (
+            <option key={copy.id} value={copy.id}>
+              {copy.code}
+            </option>
+          ))}
+        </select>
+        {errors.copyId && <p className="text-xs text-red-500">{errors.copyId.message}</p>}
+      </div>
       <Input
         label="User ID"
         type="number"

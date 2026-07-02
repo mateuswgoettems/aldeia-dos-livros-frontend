@@ -51,8 +51,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status })
   }
 
-  const { accessToken, refreshToken } = json.data.login
-  const res = NextResponse.json({ ok: true })
+  const { accessToken, refreshToken, entityType, role } = json.data.login
+  const res = NextResponse.json({ ok: true, entityType, role })
 
   res.cookies.set('access_token', accessToken, {
     path: '/',

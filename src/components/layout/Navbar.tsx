@@ -4,12 +4,12 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { BookOpen, User, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { decodeJwtPayload } from '@/lib/auth/jwt'
 
 const navLinks = [
   { href: '/', label: 'Início' },
   { href: '/catalogo', label: 'Catálogo' },
   { href: '/minha-area', label: 'Minha Área' },
-  { href: '/operator', label: 'Operator' },
 ]
 
 function getCookie(name: string): string | undefined {
@@ -20,24 +20,36 @@ function getCookie(name: string): string | undefined {
     ?.split('=')[1]
 }
 
+function getEntityType(): string | null {
+  const token = getCookie('access_token')
+  if (!token) return null
+  return decodeJwtPayload(token)?.entityType ?? null
+}
+
 export default function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [entityType, setEntityType] = useState<string | null>(null)
 
   useEffect(() => {
-    const loggedIn = !!getCookie('access_token')
-    if (loggedIn !== isLoggedIn) {
+    const current = getEntityType()
+    if (current !== entityType) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsLoggedIn(loggedIn)
+      setEntityType(current)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
+  const isLoggedIn = entityType !== null
+  const areaLink =
+    entityType === 'operator'
+      ? { href: '/operator', label: 'Dashboard' }
+      : { href: '/minha-area', label: 'Minha Área' }
+
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
-    setIsLoggedIn(false)
+    setEntityType(null)
     router.push('/')
     router.refresh()
   }
@@ -79,11 +91,11 @@ export default function Navbar() {
             {isLoggedIn ? (
               <>
                 <Link
-                  href="/operator"
+                  href={areaLink.href}
                   className="flex items-center gap-2 text-[#E8C4A0] hover:text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-[#3D2314]"
                 >
-                  <LayoutDashboard size={16} />
-                  Dashboard
+                  {entityType === 'operator' ? <LayoutDashboard size={16} /> : <User size={16} />}
+                  {areaLink.label}
                 </Link>
                 <button
                   onClick={handleLogout}
@@ -135,12 +147,12 @@ export default function Navbar() {
             {isLoggedIn ? (
               <>
                 <Link
-                  href="/operator"
+                  href={areaLink.href}
                   onClick={() => setMenuOpen(false)}
                   className="px-4 py-3 rounded-md text-sm font-medium text-[#E8C4A0] hover:text-white hover:bg-[#5C3317] transition-colors flex items-center gap-2"
                 >
-                  <LayoutDashboard size={16} />
-                  Dashboard
+                  {entityType === 'operator' ? <LayoutDashboard size={16} /> : <User size={16} />}
+                  {areaLink.label}
                 </Link>
                 <button
                   onClick={() => { setMenuOpen(false); handleLogout() }}
