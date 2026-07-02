@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -94,6 +95,12 @@ export default function LoginPage() {
           <Suspense>
             <LoginForm />
           </Suspense>
+          <p className="text-sm text-[#7A4419] mt-4 text-center">
+            Não tem conta?{' '}
+            <Link href="/cadastro" className="text-[#C4522A] font-medium hover:underline">
+              Criar conta
+            </Link>
+          </p>
         </div>
       </div>
     </div>
