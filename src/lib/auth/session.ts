@@ -1,25 +1,11 @@
 import { cookies } from 'next/headers'
+import { decodeJwtPayload, SessionPayload } from './jwt'
 
-export interface SessionPayload {
-  sub: number
-  email: string
-  role: string
-  entityType: string
-  iat: number
-  exp: number
-}
-
-export function decodeJwtPayload(token: string): SessionPayload | null {
-  const parts = token.split('.')
-  if (parts.length !== 3) return null
-  try {
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
-    const padded = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=')
-    return JSON.parse(atob(padded)) as SessionPayload
-  } catch {
-    return null
-  }
-}
+// Re-exported so server-side callers keep a single import point; the JWT
+// helpers live in ./jwt because client components cannot import this file
+// (next/headers is server-only).
+export { decodeJwtPayload }
+export type { SessionPayload }
 
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies()
