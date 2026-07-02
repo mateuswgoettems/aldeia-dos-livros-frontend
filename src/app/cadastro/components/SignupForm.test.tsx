@@ -3,11 +3,7 @@ import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SignupForm } from './SignupForm'
 
-const pushMock = vi.fn()
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: pushMock, refresh: vi.fn() }),
-}))
+const assignMock = vi.fn()
 
 async function fillForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText('CPF'), '000.000.000-00')
@@ -22,7 +18,10 @@ describe('SignupForm', () => {
   const originalFetch = global.fetch
 
   beforeEach(() => {
-    pushMock.mockClear()
+    assignMock.mockClear()
+    // Full-page navigation is required after the auth cookies change; the
+    // client router may hold RSC payloads prefetched with the old cookie.
+    vi.stubGlobal('location', { ...window.location, assign: assignMock })
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ ok: true, entityType: 'user' }),
@@ -31,6 +30,7 @@ describe('SignupForm', () => {
 
   afterEach(() => {
     cleanup()
+    vi.unstubAllGlobals()
     global.fetch = originalFetch
   })
 
@@ -62,7 +62,7 @@ describe('SignupForm', () => {
     await fillForm(user)
     await user.click(screen.getByRole('button', { name: /criar conta/i }))
 
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/minha-area'))
+    await waitFor(() => expect(assignMock).toHaveBeenCalledWith('/minha-area'))
 
     const [url, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
     expect(url).toBe('/api/auth/signup')
@@ -90,6 +90,6 @@ describe('SignupForm', () => {
     await user.click(screen.getByRole('button', { name: /criar conta/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/already in use/)
-    expect(pushMock).not.toHaveBeenCalled()
+    expect(assignMock).not.toHaveBeenCalled()
   })
 })
