@@ -13,6 +13,7 @@ const LOGIN_MUTATION = `
       refreshToken
       entityType
       role
+      mustChangePassword
     }
   }
 `
@@ -39,6 +40,7 @@ export async function POST(req: NextRequest) {
         refreshToken: string
         entityType: string
         role: string
+        mustChangePassword?: boolean
       }
     }
     errors?: { message: string; extensions?: { code: string } }[]
@@ -51,8 +53,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status })
   }
 
-  const { accessToken, refreshToken, entityType, role } = json.data.login
-  const res = NextResponse.json({ ok: true, entityType, role })
+  const { accessToken, refreshToken, entityType, role, mustChangePassword } =
+    json.data.login
+  const res = NextResponse.json({
+    ok: true,
+    entityType,
+    role,
+    mustChangePassword: mustChangePassword ?? false,
+  })
 
   res.cookies.set('access_token', accessToken, {
     path: '/',
