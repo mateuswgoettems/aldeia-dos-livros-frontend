@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookOpen, FileText, LogOut, Users } from 'lucide-react'
+import { BookOpen, Contact, FileText, LogOut, Users } from 'lucide-react'
 import { clsx } from 'clsx'
 
 const NAV_ITEMS = [
   { href: '/operator/catalog', label: 'Catalog', icon: BookOpen },
   { href: '/operator/loans', label: 'Loans', icon: FileText },
+  { href: '/operator/users', label: 'Users', icon: Contact },
   { href: '/operator/operators', label: 'Operators', icon: Users },
 ]
 
