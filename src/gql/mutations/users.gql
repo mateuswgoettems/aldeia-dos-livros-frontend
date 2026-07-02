@@ -5,3 +5,14 @@ mutation CreateUser($input: CreateUserInput!) {
     email
   }
 }
+
+mutation SetUserActive($id: Int!, $active: Boolean!) {
+  setUserActive(id: $id, active: $active) {
+    id
+    active
+  }
+}
+
+mutation RemoveUser($id: Int!) {
+  removeUser(id: $id)
+}
