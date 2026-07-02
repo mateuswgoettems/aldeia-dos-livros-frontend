@@ -3,13 +3,11 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { signupSchema, SignupFormData } from '../validators/signup'
 
 export function SignupForm() {
-  const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
 
   const {
@@ -41,8 +39,9 @@ export function SignupForm() {
       return
     }
 
-    router.push('/minha-area')
-    router.refresh()
+    // Full-page navigation: the user was anonymous when this page loaded, so
+    // any prefetched RSC payload for /minha-area predates the new cookies.
+    window.location.assign('/minha-area')
   }
 
   return (

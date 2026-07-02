@@ -3,17 +3,16 @@ import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ChangePasswordForm } from './ChangePasswordForm'
 
-const pushMock = vi.fn()
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: pushMock, refresh: vi.fn() }),
-}))
+const assignMock = vi.fn()
 
 describe('ChangePasswordForm', () => {
   const originalFetch = global.fetch
 
   beforeEach(() => {
-    pushMock.mockClear()
+    assignMock.mockClear()
+    // Full-page navigation is required after the auth cookies change; the
+    // client router may hold RSC payloads prefetched with the old cookie.
+    vi.stubGlobal('location', { ...window.location, assign: assignMock })
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ ok: true }),
@@ -22,6 +21,7 @@ describe('ChangePasswordForm', () => {
 
   afterEach(() => {
     cleanup()
+    vi.unstubAllGlobals()
     global.fetch = originalFetch
   })
 
@@ -55,7 +55,7 @@ describe('ChangePasswordForm', () => {
     await user.type(screen.getByLabelText('Confirmar nova senha'), 'MinhaNova@1')
     await user.click(screen.getByRole('button', { name: /salvar/i }))
 
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/minha-area'))
+    await waitFor(() => expect(assignMock).toHaveBeenCalledWith('/minha-area'))
 
     const [url, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
     expect(url).toBe('/api/auth/change-password')
@@ -80,6 +80,6 @@ describe('ChangePasswordForm', () => {
     await user.click(screen.getByRole('button', { name: /salvar/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid current password')
-    expect(pushMock).not.toHaveBeenCalled()
+    expect(assignMock).not.toHaveBeenCalled()
   })
 })
