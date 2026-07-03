@@ -1,24 +1,41 @@
 import Link from 'next/link'
-import { BookOpen, Users, Star, ArrowRight, Search, Heart, Calendar } from 'lucide-react'
+import { BookOpen, ArrowRight, Search, Heart, Calendar } from 'lucide-react'
 import { getApolloClient } from '@/lib/apollo/client'
-import { PublicationsDocument, CopiesDocument } from '@/gql/__generated__/graphql'
+import {
+  PublicationsDocument,
+  CopiesDocument,
+  LibraryStatsDocument,
+} from '@/gql/__generated__/graphql'
 import { FeaturedBooks, type FeaturedBook } from '@/components/home/FeaturedBooks'
+import { StatsStrip, type LibraryStats } from '@/components/home/StatsStrip'
 
-async function fetchFeaturedBooks(): Promise<FeaturedBook[]> {
+async function fetchHomeData(): Promise<{
+  featuredBooks: FeaturedBook[]
+  stats: LibraryStats | null
+}> {
   const client = await getApolloClient()
-  const [publicationsRes, copiesRes] = await Promise.allSettled([
+  const [publicationsRes, copiesRes, statsRes] = await Promise.allSettled([
     client.query({
       query: PublicationsDocument,
       variables: { pagination: { page: 1, limit: 4 } },
     }),
     client.query({ query: CopiesDocument }),
+    client.query({ query: LibraryStatsDocument }),
   ])
+
+  const stats =
+    statsRes.status === 'fulfilled'
+      ? (statsRes.value.data?.libraryStats ?? null)
+      : null
+  if (statsRes.status === 'rejected') {
+    console.error('[HomePage] libraryStats query failed:', statsRes.reason)
+  }
 
   // The home must render even when the API is unreachable — the featured
   // section simply disappears.
   if (publicationsRes.status === 'rejected') {
     console.error('[HomePage] publications query failed:', publicationsRes.reason)
-    return []
+    return { featuredBooks: [], stats }
   }
 
   const copies =
@@ -27,18 +44,22 @@ async function fetchFeaturedBooks(): Promise<FeaturedBook[]> {
     copies.filter((c) => c.status === 'AVAILABLE').map((c) => c.publicationId),
   )
 
-  return (publicationsRes.value.data?.publications?.items ?? []).map((pub) => ({
-    id: pub.id,
-    title: pub.title,
-    author: pub.authors?.[0]?.name ?? null,
-    year: pub.publicationYear,
-    coverUrl: pub.coverUrl ?? null,
-    available: availableByPublication.has(pub.id),
-  }))
+  const featuredBooks = (publicationsRes.value.data?.publications?.items ?? []).map(
+    (pub) => ({
+      id: pub.id,
+      title: pub.title,
+      author: pub.authors?.[0]?.name ?? null,
+      year: pub.publicationYear,
+      coverUrl: pub.coverUrl ?? null,
+      available: availableByPublication.has(pub.id),
+    }),
+  )
+
+  return { featuredBooks, stats }
 }
 
 export default async function HomePage() {
-  const featuredBooks = await fetchFeaturedBooks()
+  const { featuredBooks, stats } = await fetchHomeData()
 
   return (
     <div>
@@ -114,45 +135,27 @@ export default async function HomePage() {
       </section>
 
       {/* Stats */}
-      <section className="bg-[#F2EDE3] border-y border-[#E8C4A0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {[
-              { icon: BookOpen, value: '4.200+', label: 'Títulos no Acervo' },
-              { icon: Users, value: '1.800+', label: 'Leitores Cadastrados' },
-              { icon: Star, value: '98%', label: 'Satisfação' },
-              { icon: Calendar, value: '15 anos', label: 'Servindo a Comunidade' },
-            ].map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="inline-flex items-center justify-center w-10 h-10 rounded-full mb-3" style={{ backgroundColor: 'rgba(196,82,42,0.12)' }}>
-                  <stat.icon size={20} className="text-[#C4522A]" />
-                </div>
-                <div className="font-serif text-2xl font-bold text-[#2C1810]">{stat.value}</div>
-                <div className="text-sm text-[#7A4419] font-sans mt-1">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <StatsStrip stats={stats} />
 
       {/* Search */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-2xl mx-auto">
           <h2 className="font-serif text-2xl text-center text-[#2C1810] mb-6">Encontre seu próximo livro</h2>
-          <div className="relative">
+          <form action="/catalogo" method="get" className="relative">
             <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9B5B2A]" />
             <input
               type="text"
-              placeholder="Buscar por título, autor ou gênero..."
+              name="q"
+              placeholder="Buscar por título ou autor..."
               className="w-full pl-12 pr-32 py-4 bg-white border border-[#E8C4A0] rounded-xl shadow-sm text-[#2C1810] placeholder-[#B87340] focus:outline-none focus:border-[#C4522A] transition-all font-sans"
             />
-            <Link
-              href="/catalogo"
+            <button
+              type="submit"
               className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#C4522A] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#9E3F1F] transition-colors"
             >
               Buscar
-            </Link>
-          </div>
+            </button>
+          </form>
         </div>
       </section>
 
