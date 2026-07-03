@@ -30,3 +30,17 @@ query UsersPage($pagination: PaginationInput) {
     totalPages
   }
 }
+
+query User($id: Int!) {
+  user(id: $id) {
+    id
+    cpf
+    matricula
+    fullName
+    username
+    email
+    role
+    active
+    phone
+  }
+}

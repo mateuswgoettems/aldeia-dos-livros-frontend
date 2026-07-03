@@ -89,3 +89,52 @@ describe('UserForm', () => {
     expect(mutateMock.mock.calls[0][0].variables.input.mustChangePassword).toBe(false)
   })
 })
+
+describe('UserForm edit mode', () => {
+  const existingUser = {
+    id: 7,
+    cpf: '000.000.000-00',
+    matricula: 'A007',
+    fullName: 'Grace Hopper',
+    username: 'grace',
+    email: 'grace@aldeia.dev',
+    role: 'PROFESSOR' as const,
+    phone: '5198888888',
+  }
+
+  beforeEach(() => {
+    mutateMock.mockClear()
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('prefills the fields and hides password controls', () => {
+    render(<UserForm mode="edit" user={existingUser} />)
+
+    expect(screen.getByLabelText('Full Name')).toHaveValue('Grace Hopper')
+    expect(screen.getByLabelText('Email')).toHaveValue('grace@aldeia.dev')
+    expect(screen.getByLabelText('Role')).toHaveValue('PROFESSOR')
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /generate/i })).not.toBeInTheDocument()
+  })
+
+  it('submits the updated fields via UpdateUser', async () => {
+    const user = userEvent.setup()
+    render(<UserForm mode="edit" user={existingUser} />)
+
+    await user.clear(screen.getByLabelText('Full Name'))
+    await user.type(screen.getByLabelText('Full Name'), 'Grace B. Hopper')
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+
+    await waitFor(() => expect(mutateMock).toHaveBeenCalled())
+    const { variables } = mutateMock.mock.calls[0][0] as {
+      variables: { id: number; input: Record<string, unknown> }
+    }
+    expect(variables.id).toBe(7)
+    expect(variables.input.fullName).toBe('Grace B. Hopper')
+    expect(variables.input.password).toBeUndefined()
+    expect(variables.input.mustChangePassword).toBeUndefined()
+  })
+})

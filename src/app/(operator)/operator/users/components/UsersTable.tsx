@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useMutation } from '@apollo/client'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
@@ -160,6 +161,12 @@ export function UsersTable({ users }: { users: UserRow[] }) {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
+                    <Link
+                      href={`/operator/users/${user.id}/edit`}
+                      className="text-[#C4522A] hover:text-[#9E3F1F] font-medium transition-colors"
+                    >
+                      Edit
+                    </Link>
                     <button
                       onClick={() => handleResetPassword(user)}
                       className="text-[#7A4419] hover:text-[#2C1810] font-medium transition-colors"
