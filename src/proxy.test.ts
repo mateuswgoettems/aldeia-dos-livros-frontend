@@ -86,9 +86,9 @@ describe('proxy', () => {
   })
 
   describe('/catalogo', () => {
-    it('redirects anonymous visitors to login', () => {
+    it('lets anonymous visitors through (public catalog)', () => {
       const res = proxy(makeRequest('/catalogo'))
-      expect(redirectPath(res)).toBe('/login')
+      expect(res.headers.get('location')).toBeNull()
     })
 
     it('lets any authenticated entity through', () => {
