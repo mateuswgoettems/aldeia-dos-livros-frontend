@@ -2,7 +2,12 @@ import { getApolloClient } from '@/lib/apollo/client'
 import { PublicationsDocument, CopiesDocument } from '@/gql/__generated__/graphql'
 import { CatalogClient } from './components/CatalogClient'
 
-export default async function CatalogPage() {
+export default async function CatalogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>
+}) {
+  const { q } = await searchParams
   const client = await getApolloClient()
 
   const [publicationsRes, copiesRes] = await Promise.allSettled([
@@ -11,7 +16,8 @@ export default async function CatalogPage() {
   ])
 
   if (publicationsRes.status === 'rejected') {
-    console.error('[CatalogPage] publications query failed:', publicationsRes.reason)
+    const err = publicationsRes.reason
+    console.error('[CatalogPage] publications query failed:', JSON.stringify(err?.graphQLErrors ?? err, null, 2))
     throw new Error('Não foi possível carregar o catálogo. Tente novamente.')
   }
 
@@ -44,7 +50,7 @@ export default async function CatalogPage() {
         <h1 className="font-serif text-4xl text-[#2C1810] mb-2">Catálogo de Livros</h1>
         <p className="text-[#7A4419] font-sans">{publications.length} obras disponíveis no acervo</p>
       </div>
-      <CatalogClient publications={publicationsWithAvailability} />
+      <CatalogClient publications={publicationsWithAvailability} initialQuery={q} />
     </div>
   )
 }

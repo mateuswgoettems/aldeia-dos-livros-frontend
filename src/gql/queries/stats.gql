@@ -1,0 +1,7 @@
+query LibraryStats {
+  libraryStats {
+    publications
+    copies
+    activeReaders
+  }
+}

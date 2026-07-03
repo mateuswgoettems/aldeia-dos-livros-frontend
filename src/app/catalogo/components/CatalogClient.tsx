@@ -16,8 +16,14 @@ type Publication = {
   totalCopies: number
 }
 
-export function CatalogClient({ publications }: { publications: Publication[] }) {
-  const [query, setQuery] = useState('')
+export function CatalogClient({
+  publications,
+  initialQuery,
+}: {
+  publications: Publication[]
+  initialQuery?: string
+}) {
+  const [query, setQuery] = useState(initialQuery ?? '')
   const [selectedType, setSelectedType] = useState<string | null>(null)
   const [availableOnly, setAvailableOnly] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
