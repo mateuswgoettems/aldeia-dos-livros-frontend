@@ -3,6 +3,11 @@ query Me {
     id
     fullName
     email
+    cpf
+    matricula
+    username
+    role
+    phone
     createdAt
   }
 }
