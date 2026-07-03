@@ -62,6 +62,12 @@ export function MyAreaContent({ me, loans }: MyAreaContentProps) {
           <p className="text-[#7A4419] font-sans text-xs mt-1">
             Membro desde {formatDate(me.createdAt)}
           </p>
+          <Link
+            href="/minha-area/perfil"
+            className="inline-block text-[#D4956A] hover:text-[#FAF7F2] text-xs font-sans font-medium mt-2 transition-colors"
+          >
+            Ver perfil →
+          </Link>
         </div>
         <div className="flex gap-6 sm:gap-8">
           <div className="text-center">
