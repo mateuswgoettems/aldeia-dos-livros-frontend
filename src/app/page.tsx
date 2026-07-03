@@ -1,9 +1,44 @@
 import Link from 'next/link'
 import { BookOpen, Users, Star, ArrowRight, Search, Heart, Calendar } from 'lucide-react'
-import { books } from '@/data/mockData'
+import { getApolloClient } from '@/lib/apollo/client'
+import { PublicationsDocument, CopiesDocument } from '@/gql/__generated__/graphql'
+import { FeaturedBooks, type FeaturedBook } from '@/components/home/FeaturedBooks'
 
-export default function HomePage() {
-  const featuredBooks = books.slice(0, 4)
+async function fetchFeaturedBooks(): Promise<FeaturedBook[]> {
+  const client = await getApolloClient()
+  const [publicationsRes, copiesRes] = await Promise.allSettled([
+    client.query({
+      query: PublicationsDocument,
+      variables: { pagination: { page: 1, limit: 4 } },
+    }),
+    client.query({ query: CopiesDocument }),
+  ])
+
+  // The home must render even when the API is unreachable — the featured
+  // section simply disappears.
+  if (publicationsRes.status === 'rejected') {
+    console.error('[HomePage] publications query failed:', publicationsRes.reason)
+    return []
+  }
+
+  const copies =
+    copiesRes.status === 'fulfilled' ? (copiesRes.value.data?.copies ?? []) : []
+  const availableByPublication = new Set(
+    copies.filter((c) => c.status === 'AVAILABLE').map((c) => c.publicationId),
+  )
+
+  return (publicationsRes.value.data?.publications?.items ?? []).map((pub) => ({
+    id: pub.id,
+    title: pub.title,
+    author: pub.authors?.[0]?.name ?? null,
+    year: pub.publicationYear,
+    coverUrl: pub.coverUrl ?? null,
+    available: availableByPublication.has(pub.id),
+  }))
+}
+
+export default async function HomePage() {
+  const featuredBooks = await fetchFeaturedBooks()
 
   return (
     <div>
@@ -122,63 +157,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured Books */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="font-serif text-3xl text-[#2C1810]">Destaques do Acervo</h2>
-            <p className="text-[#7A4419] font-sans mt-1">Obras imperdíveis da literatura brasileira</p>
-          </div>
-          <Link
-            href="/catalogo"
-            className="hidden sm:inline-flex items-center gap-1.5 text-[#C4522A] hover:text-[#9E3F1F] font-medium text-sm transition-colors"
-          >
-            Ver todos <ArrowRight size={16} />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredBooks.map((book) => (
-            <Link
-              key={book.id}
-              href={`/catalogo/${book.id}`}
-              className="group bg-white rounded-2xl overflow-hidden shadow-sm border border-[#F2EDE3] hover:shadow-md hover:border-[#E8C4A0] transition-all duration-300"
-            >
-              <div className="h-48 bg-gradient-to-br from-[#9B5B2A] to-[#2C1810] flex items-center justify-center relative overflow-hidden">
-                {book.cover ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={book.cover}
-                    alt={book.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                ) : (
-                  <BookOpen size={48} className="text-[#E8C4A0] opacity-50" />
-                )}
-                <div className={`absolute top-3 right-3 text-xs font-sans font-semibold px-2 py-1 rounded-full ${
-                  book.availableCopies > 0
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800'
-                }`}>
-                  {book.availableCopies > 0 ? 'Disponível' : 'Emprestado'}
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-serif text-[#2C1810] font-semibold text-base leading-tight group-hover:text-[#C4522A] transition-colors line-clamp-2 mb-1">
-                  {book.title}
-                </h3>
-                <p className="text-sm text-[#7A4419] font-sans mb-3">{book.author}</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Star size={13} className="text-[#DAA520] fill-[#DAA520]" />
-                    <span className="text-xs text-[#9B5B2A] font-medium">{book.rating}</span>
-                  </div>
-                  <span className="text-xs text-[#B87340]">{book.year}</span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <FeaturedBooks books={featuredBooks} />
 
       {/* Services */}
       <section className="bg-[#2C1810] py-16">
@@ -225,7 +204,7 @@ export default function HomePage() {
             Cadastro gratuito. Acesse o acervo, faça empréstimos e participe da nossa comunidade leitora.
           </p>
           <Link
-            href="/minha-area"
+            href="/cadastro"
             className="inline-flex items-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white font-medium px-8 py-4 rounded-xl transition-colors text-base"
           >
             Cadastrar agora — é gratuito
