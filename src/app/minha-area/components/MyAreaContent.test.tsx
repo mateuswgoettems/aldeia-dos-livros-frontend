@@ -33,6 +33,15 @@ describe('MyAreaContent', () => {
     expect(screen.getByText('ada@aldeia.dev')).toBeInTheDocument()
   })
 
+  it('links to the profile page', () => {
+    render(<MyAreaContent me={me} loans={[]} />)
+
+    expect(screen.getByRole('link', { name: /ver perfil/i })).toHaveAttribute(
+      'href',
+      '/minha-area/perfil',
+    )
+  })
+
   it('shows an empty state when there are no active loans', () => {
     render(<MyAreaContent me={me} loans={[]} />)
 

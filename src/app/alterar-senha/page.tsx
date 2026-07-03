@@ -9,13 +9,13 @@ export default function ChangePasswordPage() {
             Aldeia dos Livros
           </h1>
           <p className="text-[#7A4419] mt-1 text-sm">
-            Defina sua nova senha para continuar
+            Troque sua senha de acesso
           </p>
         </div>
         <div className="bg-white rounded-2xl border border-[#E8C4A0] p-8 shadow-sm">
           <h2 className="font-serif text-xl text-[#2C1810] mb-2">Nova senha</h2>
           <p className="text-[#7A4419] text-xs mb-6">
-            Sua senha atual é provisória. Escolha uma senha com pelo menos 6
+            Informe sua senha atual e escolha uma nova com pelo menos 6
             caracteres, incluindo maiúscula, minúscula e um número ou caractere
             especial.
           </p>
