@@ -27,8 +27,9 @@ export function proxy(req: NextRequest) {
     return redirectTo(req, '/alterar-senha')
   }
 
+  // The catalog is public; it stays in the matcher only so users with a
+  // provisional password are still funneled to /alterar-senha above.
   if (pathname.startsWith('/catalogo')) {
-    if (!payload) return redirectToLogin(req)
     return NextResponse.next()
   }
 
