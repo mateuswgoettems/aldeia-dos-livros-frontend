@@ -1,0 +1,24 @@
+mutation CreateUser($input: CreateUserInput!) {
+  createUser(input: $input) {
+    id
+    fullName
+    email
+  }
+}
+
+mutation SetUserActive($id: Int!, $active: Boolean!) {
+  setUserActive(id: $id, active: $active) {
+    id
+    active
+  }
+}
+
+mutation RemoveUser($id: Int!) {
+  removeUser(id: $id)
+}
+
+mutation UpdateUser($id: Int!, $input: UpdateUserInput!) {
+  updateUser(id: $id, input: $input) {
+    id
+  }
+}

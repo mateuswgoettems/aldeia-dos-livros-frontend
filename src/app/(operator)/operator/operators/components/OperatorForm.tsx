@@ -101,24 +101,24 @@ export function OperatorForm(props: Props) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-lg">
       <div>
-        <label className="block text-sm font-medium text-[#2C1810] mb-1">Full Name</label>
+        <label className="block text-sm font-medium text-brown-900 mb-1">Full Name</label>
         <Input {...register('fullName')} placeholder="Full name" />
         {errors.fullName && <p className="text-red-600 text-xs mt-1">{errors.fullName.message}</p>}
       </div>
       <div>
-        <label className="block text-sm font-medium text-[#2C1810] mb-1">Username</label>
+        <label className="block text-sm font-medium text-brown-900 mb-1">Username</label>
         <Input {...register('username')} placeholder="username" />
         {errors.username && <p className="text-red-600 text-xs mt-1">{errors.username.message}</p>}
       </div>
       <div>
-        <label className="block text-sm font-medium text-[#2C1810] mb-1">Email</label>
+        <label className="block text-sm font-medium text-brown-900 mb-1">Email</label>
         <Input {...register('email')} type="email" placeholder="email@example.com" />
         {errors.email && <p className="text-red-600 text-xs mt-1">{errors.email.message}</p>}
       </div>
       <div>
-        <label className="block text-sm font-medium text-[#2C1810] mb-1">
+        <label className="block text-sm font-medium text-brown-900 mb-1">
           Password{' '}
-          {isEdit && <span className="text-[#7A4419] font-normal">(leave blank to keep current)</span>}
+          {isEdit && <span className="text-brown-600 font-normal">(leave blank to keep current)</span>}
         </label>
         <Input {...register('password')} type="password" placeholder="••••••••" />
         {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password.message}</p>}

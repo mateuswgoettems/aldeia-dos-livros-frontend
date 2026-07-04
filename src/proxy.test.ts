@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest'
 import { NextRequest } from 'next/server'
 import { proxy } from './proxy'
 
-function makeToken(entityType: 'user' | 'operator', role: string) {
+function makeToken(
+  entityType: 'user' | 'operator',
+  role: string,
+  mustChangePassword = false,
+) {
   const encode = (obj: object) =>
     btoa(JSON.stringify(obj)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
   const header = encode({ alg: 'HS256', typ: 'JWT' })
@@ -11,6 +15,7 @@ function makeToken(entityType: 'user' | 'operator', role: string) {
     email: 'someone@test.com',
     role,
     entityType,
+    mustChangePassword,
     iat: 1000,
     exp: 9999999999,
   })
@@ -63,10 +68,27 @@ describe('proxy', () => {
     })
   })
 
+  describe('mustChangePassword enforcement', () => {
+    it('redirects a flagged user from /minha-area to /alterar-senha', () => {
+      const res = proxy(makeRequest('/minha-area', makeToken('user', 'STUDENT', true)))
+      expect(redirectPath(res)).toBe('/alterar-senha')
+    })
+
+    it('redirects a flagged user from /catalogo to /alterar-senha', () => {
+      const res = proxy(makeRequest('/catalogo', makeToken('user', 'STUDENT', true)))
+      expect(redirectPath(res)).toBe('/alterar-senha')
+    })
+
+    it('lets the user through once the flag is cleared', () => {
+      const res = proxy(makeRequest('/minha-area', makeToken('user', 'STUDENT', false)))
+      expect(res.headers.get('location')).toBeNull()
+    })
+  })
+
   describe('/catalogo', () => {
-    it('redirects anonymous visitors to login', () => {
+    it('lets anonymous visitors through (public catalog)', () => {
       const res = proxy(makeRequest('/catalogo'))
-      expect(redirectPath(res)).toBe('/login')
+      expect(res.headers.get('location')).toBeNull()
     })
 
     it('lets any authenticated entity through', () => {

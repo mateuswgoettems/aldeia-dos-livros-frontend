@@ -30,12 +30,12 @@ export default async function CatalogPage({
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-[#2C1810]">Catalog</h1>
-          <p className="text-[#7A4419] text-sm mt-1">{total} publications</p>
+          <h1 className="font-serif text-3xl text-brown-900">Catalog</h1>
+          <p className="text-brown-600 text-sm mt-1">{total} publications</p>
         </div>
         <Link
           href="/operator/catalog/new"
-          className="inline-flex items-center gap-2 bg-[#C4522A] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#9E3F1F] transition-colors"
+          className="inline-flex items-center gap-2 bg-terracotta text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-terracotta-dark transition-colors"
         >
           <Plus size={16} />
           New Publication
@@ -47,32 +47,32 @@ export default async function CatalogPage({
           name="search"
           defaultValue={search}
           placeholder="Search by title..."
-          className="w-full max-w-sm rounded-lg border border-[#E8C4A0] px-3 py-2 text-sm text-[#2C1810] placeholder-[#B87340] focus:outline-none focus:border-[#C4522A]"
+          className="w-full max-w-sm rounded-lg border border-brown-200 px-3 py-2 text-sm text-brown-900 placeholder-brown-400 focus:outline-none focus:border-terracotta"
         />
       </form>
 
-      <div className="bg-white rounded-xl border border-[#E8C4A0] overflow-hidden">
+      <div className="bg-white rounded-xl border border-brown-200 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-[#F2EDE3] border-b border-[#E8C4A0]">
+          <thead className="bg-cream-dark border-b border-brown-200">
             <tr>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Title</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Type</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Year</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">ISBN</th>
+              <th className="text-left px-4 py-3 font-medium text-brown-900">Title</th>
+              <th className="text-left px-4 py-3 font-medium text-brown-900">Type</th>
+              <th className="text-left px-4 py-3 font-medium text-brown-900">Year</th>
+              <th className="text-left px-4 py-3 font-medium text-brown-900">ISBN</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F2EDE3]">
+          <tbody className="divide-y divide-cream-dark">
             {items.map((pub) => (
-              <tr key={pub.id} className="hover:bg-[#FAF7F2] transition-colors">
-                <td className="px-4 py-3 font-medium text-[#2C1810]">{pub.title}</td>
+              <tr key={pub.id} className="hover:bg-cream transition-colors">
+                <td className="px-4 py-3 font-medium text-brown-900">{pub.title}</td>
                 <td className="px-4 py-3">
                   <Badge>{pub.publicationType?.description ?? '—'}</Badge>
                 </td>
-                <td className="px-4 py-3 text-[#7A4419]">{pub.publicationYear}</td>
-                <td className="px-4 py-3 text-[#7A4419]">{pub.isbn ?? '—'}</td>
+                <td className="px-4 py-3 text-brown-600">{pub.publicationYear}</td>
+                <td className="px-4 py-3 text-brown-600">{pub.isbn ?? '—'}</td>
                 <td className="px-4 py-3 text-right">
-                  <Link href={`/operator/catalog/${pub.id}`} className="text-[#C4522A] hover:underline">
+                  <Link href={`/operator/catalog/${pub.id}`} className="text-terracotta hover:underline">
                     View
                   </Link>
                 </td>
@@ -81,18 +81,18 @@ export default async function CatalogPage({
           </tbody>
         </table>
         {items.length === 0 && (
-          <p className="text-center py-12 text-[#7A4419]">No publications found.</p>
+          <p className="text-center py-12 text-brown-600">No publications found.</p>
         )}
       </div>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-4 text-sm">
-          <span className="text-[#7A4419]">Page {page} of {totalPages}</span>
+          <span className="text-brown-600">Page {page} of {totalPages}</span>
           <div className="flex gap-2">
             {page > 1 && (
               <Link
                 href={`?page=${page - 1}${search ? `&search=${search}` : ''}`}
-                className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]"
+                className="px-3 py-1 border border-brown-200 rounded-lg text-brown-900 hover:bg-cream-dark"
               >
                 Previous
               </Link>
@@ -100,7 +100,7 @@ export default async function CatalogPage({
             {page < totalPages && (
               <Link
                 href={`?page=${page + 1}${search ? `&search=${search}` : ''}`}
-                className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]"
+                className="px-3 py-1 border border-brown-200 rounded-lg text-brown-900 hover:bg-cream-dark"
               >
                 Next
               </Link>

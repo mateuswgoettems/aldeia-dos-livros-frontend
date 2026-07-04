@@ -26,4 +26,14 @@ describe('resolveLoginRedirect', () => {
   it('falls back to home for an unknown entity type', () => {
     expect(resolveLoginRedirect('something-else', null)).toBe('/')
   })
+
+  it('short-circuits to /alterar-senha when the password must be changed', () => {
+    expect(resolveLoginRedirect('user', null, true)).toBe('/alterar-senha')
+    expect(resolveLoginRedirect('user', '/catalogo/5', true)).toBe('/alterar-senha')
+  })
+
+  it('ignores mustChangePassword when false or absent', () => {
+    expect(resolveLoginRedirect('user', null, false)).toBe('/minha-area')
+    expect(resolveLoginRedirect('operator', null)).toBe('/operator')
+  })
 })

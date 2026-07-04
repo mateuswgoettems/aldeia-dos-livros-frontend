@@ -22,8 +22,14 @@ export function proxy(req: NextRequest) {
   const token = req.cookies.get('access_token')?.value
   const payload = token ? decodeJwtPayload(token) : null
 
+  // A provisional password blocks the user areas until it is changed.
+  if (payload?.mustChangePassword && payload.entityType === 'user') {
+    return redirectTo(req, '/alterar-senha')
+  }
+
+  // The catalog is public; it stays in the matcher only so users with a
+  // provisional password are still funneled to /alterar-senha above.
   if (pathname.startsWith('/catalogo')) {
-    if (!payload) return redirectToLogin(req)
     return NextResponse.next()
   }
 

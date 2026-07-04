@@ -23,6 +23,7 @@ describe('POST /api/auth/login', () => {
               refreshToken: 'refresh.jwt.token',
               entityType: 'user',
               role: 'STUDENT',
+              mustChangePassword: true,
             },
           },
         }),
@@ -39,11 +40,13 @@ describe('POST /api/auth/login', () => {
       ok: boolean
       entityType: string
       role: string
+      mustChangePassword: boolean
     }
 
     expect(body.ok).toBe(true)
     expect(body.entityType).toBe('user')
     expect(body.role).toBe('STUDENT')
+    expect(body.mustChangePassword).toBe(true)
   })
 
   it('sets both auth cookies', async () => {
