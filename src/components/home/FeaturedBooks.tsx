@@ -11,7 +11,14 @@ export interface FeaturedBook {
 }
 
 export function FeaturedBooks({ books }: { books: FeaturedBook[] }) {
-  if (books.length === 0) return null
+  if (books.length === 0) {
+    return (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <h2 className="font-serif text-3xl text-[#2C1810] mb-8">Destaques do Acervo</h2>
+        <p className="text-[#B87340] font-sans text-sm">Nenhuma obra disponível no momento.</p>
+      </section>
+    )
+  }
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
