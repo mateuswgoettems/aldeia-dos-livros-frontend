@@ -39,14 +39,14 @@ export function ReturnForm({ loanId, operatorId }: ReturnFormProps) {
       router.push('/operator/loans')
       router.refresh()
     } catch (err: unknown) {
-      setError('root', { message: err instanceof Error ? err.message : 'An error occurred' })
+      setError('root', { message: err instanceof Error ? err.message : 'Erro ao registrar devolução' })
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-sm">
       <Input
-        label="Return Date"
+        label="Data de devolução"
         type="date"
         error={errors.returnDate?.message}
         {...register('returnDate')}
@@ -54,7 +54,7 @@ export function ReturnForm({ loanId, operatorId }: ReturnFormProps) {
       {errors.root && (
         <p role="alert" className="text-sm text-red-500">{errors.root.message}</p>
       )}
-      <Button type="submit" loading={isSubmitting}>Register Return</Button>
+      <Button type="submit" loading={isSubmitting}>Confirmar Devolução</Button>
     </form>
   )
 }
