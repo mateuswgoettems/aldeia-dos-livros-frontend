@@ -64,7 +64,7 @@ export default async function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative bg-[#2C1810] overflow-hidden">
+      <section className="relative bg-brown-900 overflow-hidden">
         <div
           className="absolute inset-0 opacity-10"
           style={{
@@ -74,28 +74,28 @@ export default async function HomePage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <span className="inline-block bg-[#C4522A] text-white text-xs font-sans font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-6">
+              <span className="inline-block bg-terracotta text-white text-xs font-sans font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-6">
                 Biblioteca Comunitária
               </span>
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#FAF7F2] leading-tight mb-6">
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-cream leading-tight mb-6">
                 Bem-vindo à<br />
-                <span className="text-[#D4956A] italic">Aldeia dos Livros</span>
+                <span className="text-brown-300 italic">Aldeia dos Livros</span>
               </h1>
-              <p className="text-[#B87340] text-lg font-sans leading-relaxed mb-8 max-w-lg">
+              <p className="text-brown-400 text-lg font-sans leading-relaxed mb-8 max-w-lg">
                 Um espaço de cultura e acolhimento para leitores de todas as idades.
                 Explore nosso acervo, faça empréstimos e descubra sua próxima história favorita.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href="/catalogo"
-                  className="inline-flex items-center justify-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white font-medium px-6 py-3 rounded-lg transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-medium px-6 py-3 rounded-lg transition-colors"
                 >
                   <BookOpen size={18} />
                   Explorar Catálogo
                 </Link>
                 <Link
                   href="/minha-area"
-                  className="inline-flex items-center justify-center gap-2 border border-[#7A4419] text-[#D4956A] hover:border-[#D4956A] hover:text-[#FAF7F2] font-medium px-6 py-3 rounded-lg transition-colors"
+                  className="inline-flex items-center justify-center gap-2 border border-brown-600 text-brown-300 hover:border-brown-300 hover:text-cream font-medium px-6 py-3 rounded-lg transition-colors"
                 >
                   Minha Área
                   <ArrowRight size={18} />
@@ -108,11 +108,11 @@ export default async function HomePage() {
               <div className="relative w-72 h-72">
                 <div className="absolute inset-0 flex items-end justify-center gap-3">
                   {[
-                    { h: 'h-48', bg: '#C4522A', rotate: '-6deg' },
-                    { h: 'h-56', bg: '#7A4419', rotate: '-2deg' },
-                    { h: 'h-64', bg: '#9B5B2A', rotate: '0deg' },
-                    { h: 'h-52', bg: '#5C3317', rotate: '3deg' },
-                    { h: 'h-44', bg: '#B87340', rotate: '6deg' },
+                    { h: 'h-48', bg: 'var(--terracotta)', rotate: '-6deg' },
+                    { h: 'h-56', bg: 'var(--brown-600)', rotate: '-2deg' },
+                    { h: 'h-64', bg: 'var(--brown-500)', rotate: '0deg' },
+                    { h: 'h-52', bg: 'var(--brown-700)', rotate: '3deg' },
+                    { h: 'h-44', bg: 'var(--brown-400)', rotate: '6deg' },
                   ].map((book, i) => (
                     <div
                       key={i}
@@ -127,7 +127,7 @@ export default async function HomePage() {
                     </div>
                   ))}
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 h-4 bg-[#3D2314] rounded-sm" />
+                <div className="absolute bottom-0 left-0 right-0 h-4 bg-brown-800 rounded-sm" />
               </div>
             </div>
           </div>
@@ -140,18 +140,18 @@ export default async function HomePage() {
       {/* Search */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-2xl mx-auto">
-          <h2 className="font-serif text-2xl text-center text-[#2C1810] mb-6">Encontre seu próximo livro</h2>
+          <h2 className="font-serif text-2xl text-center text-brown-900 mb-6">Encontre seu próximo livro</h2>
           <form action="/catalogo" method="get" className="relative">
-            <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9B5B2A]" />
+            <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-brown-500" />
             <input
               type="text"
               name="q"
               placeholder="Buscar por título ou autor..."
-              className="w-full pl-12 pr-32 py-4 bg-white border border-[#E8C4A0] rounded-xl shadow-sm text-[#2C1810] placeholder-[#B87340] focus:outline-none focus:border-[#C4522A] transition-all font-sans"
+              className="w-full pl-12 pr-32 py-4 bg-white border border-brown-200 rounded-xl shadow-sm text-brown-900 placeholder-brown-400 focus:outline-none focus:border-terracotta transition-all font-sans"
             />
             <button
               type="submit"
-              className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#C4522A] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#9E3F1F] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 bg-terracotta text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-terracotta-dark transition-colors"
             >
               Buscar
             </button>
@@ -163,11 +163,11 @@ export default async function HomePage() {
       <FeaturedBooks books={featuredBooks} />
 
       {/* Services */}
-      <section className="bg-[#2C1810] py-16">
+      <section className="bg-brown-900 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="font-serif text-3xl text-[#FAF7F2] mb-2">O que oferecemos</h2>
-            <p className="text-[#B87340] font-sans">Serviços pensados para a sua experiência</p>
+            <h2 className="font-serif text-3xl text-cream mb-2">O que oferecemos</h2>
+            <p className="text-brown-400 font-sans">Serviços pensados para a sua experiência</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -187,12 +187,12 @@ export default async function HomePage() {
                 desc: 'Bate-papos com autores, contação de histórias e oficinas literárias ao longo do ano.',
               },
             ].map((service, i) => (
-              <div key={i} className="bg-[#3D2314] rounded-2xl p-6 border border-[#5C3317]">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: 'rgba(196,82,42,0.2)' }}>
-                  <service.icon size={20} className="text-[#E07A52]" />
+              <div key={i} className="bg-brown-800 rounded-2xl p-6 border border-brown-700">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-4 bg-terracotta/20">
+                  <service.icon size={20} className="text-terracotta-light" />
                 </div>
-                <h3 className="font-serif text-[#FAF7F2] text-lg font-semibold mb-2">{service.title}</h3>
-                <p className="text-[#9B5B2A] text-sm font-sans leading-relaxed">{service.desc}</p>
+                <h3 className="font-serif text-cream text-lg font-semibold mb-2">{service.title}</h3>
+                <p className="text-brown-500 text-sm font-sans leading-relaxed">{service.desc}</p>
               </div>
             ))}
           </div>
@@ -200,15 +200,15 @@ export default async function HomePage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-[#F2EDE3] py-14">
+      <section className="bg-cream-dark py-14">
         <div className="max-w-2xl mx-auto text-center px-4">
-          <h2 className="font-serif text-3xl text-[#2C1810] mb-4">Torne-se um leitor cadastrado</h2>
-          <p className="text-[#7A4419] font-sans mb-8">
+          <h2 className="font-serif text-3xl text-brown-900 mb-4">Torne-se um leitor cadastrado</h2>
+          <p className="text-brown-600 font-sans mb-8">
             Cadastro gratuito. Acesse o acervo, faça empréstimos e participe da nossa comunidade leitora.
           </p>
           <Link
             href="/cadastro"
-            className="inline-flex items-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white font-medium px-8 py-4 rounded-xl transition-colors text-base"
+            className="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-medium px-8 py-4 rounded-xl transition-colors text-base"
           >
             Cadastrar agora — é gratuito
             <ArrowRight size={18} />

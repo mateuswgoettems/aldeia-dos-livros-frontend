@@ -14,7 +14,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-sm font-medium text-[#2C1810]"
+            className="text-sm font-medium text-brown-900"
           >
             {label}
           </label>
@@ -23,8 +23,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={clsx(
-            'rounded-lg border border-[#E8C4A0] bg-white px-3 py-2 text-sm text-[#2C1810] placeholder-[#B87340]',
-            'focus:outline-none focus:border-[#C4522A] transition-colors',
+            'rounded-lg border border-brown-200 bg-white px-3 py-2 text-sm text-brown-900 placeholder-brown-400',
+            'focus:outline-none focus:border-terracotta transition-colors',
             error && 'border-red-500',
             className
           )}

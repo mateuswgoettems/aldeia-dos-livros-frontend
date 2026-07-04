@@ -8,7 +8,7 @@ export default async function NewLoanPage() {
 
   return (
     <div className="p-8">
-      <h1 className="font-serif text-3xl text-[#2C1810] mb-6">New Loan</h1>
+      <h1 className="font-serif text-3xl text-brown-900 mb-6">New Loan</h1>
       <LoanForm operatorId={session.sub} />
     </div>
   )

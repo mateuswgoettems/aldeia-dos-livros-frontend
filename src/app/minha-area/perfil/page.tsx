@@ -16,7 +16,7 @@ export default async function ProfilePage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <Link
         href="/minha-area"
-        className="inline-flex items-center gap-1.5 text-sm text-[#C4522A] hover:text-[#9E3F1F] font-medium mb-6 transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm text-terracotta hover:text-terracotta-dark font-medium mb-6 transition-colors"
       >
         <ArrowLeft size={15} />
         Voltar para minha área

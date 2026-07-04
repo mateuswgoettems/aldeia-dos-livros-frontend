@@ -14,8 +14,8 @@ export default async function EditOperatorPage({ params }: { params: Promise<{ i
 
   return (
     <div className="p-8">
-      <h1 className="font-serif text-3xl text-[#2C1810] mb-2">Edit Operator</h1>
-      <p className="text-[#7A4419] text-sm mb-6">{op.fullName}</p>
+      <h1 className="font-serif text-3xl text-brown-900 mb-2">Edit Operator</h1>
+      <p className="text-brown-600 text-sm mb-6">{op.fullName}</p>
       <OperatorForm
         mode="edit"
         operator={{ id: op.id, fullName: op.fullName, username: op.username, email: op.email }}

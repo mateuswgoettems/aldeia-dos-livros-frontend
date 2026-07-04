@@ -42,9 +42,9 @@ export function LoanForm({ operatorId }: { operatorId: number }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-lg">
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium text-[#2C1810]">Copy</label>
+        <label className="text-sm font-medium text-brown-900">Copy</label>
         <select
-          className="border border-[#E8C4A0] rounded px-3 py-2 text-sm text-[#2C1810] bg-white font-mono"
+          className="border border-brown-200 rounded px-3 py-2 text-sm text-brown-900 bg-white font-mono"
           {...register('copyId', { valueAsNumber: true })}
         >
           <option value="">Select a copy…</option>

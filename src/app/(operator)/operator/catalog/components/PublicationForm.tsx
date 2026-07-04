@@ -167,12 +167,12 @@ export function PublicationForm({ publicationId, defaultValues }: PublicationFor
       />
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="publicationTypeId" className="text-sm font-medium text-[#2C1810]">
+        <label htmlFor="publicationTypeId" className="text-sm font-medium text-brown-900">
           Publication Type
         </label>
         <select
           id="publicationTypeId"
-          className="rounded-lg border border-[#E8C4A0] px-3 py-2 text-sm text-[#2C1810] focus:outline-none focus:border-[#C4522A] bg-white"
+          className="rounded-lg border border-brown-200 px-3 py-2 text-sm text-brown-900 focus:outline-none focus:border-terracotta bg-white"
           {...register('publicationTypeId', { valueAsNumber: true })}
         >
           <option value="">Select a type...</option>
@@ -190,7 +190,7 @@ export function PublicationForm({ publicationId, defaultValues }: PublicationFor
           <button
             type="button"
             onClick={() => setShowNewType(true)}
-            className="self-start mt-1 text-xs text-[#C4522A] hover:text-[#9E3F1F] font-medium"
+            className="self-start mt-1 text-xs text-terracotta hover:text-terracotta-dark font-medium"
           >
             + Add new type
           </button>
@@ -202,7 +202,7 @@ export function PublicationForm({ publicationId, defaultValues }: PublicationFor
                 value={newTypeDescription}
                 onChange={(e) => { setNewTypeDescription(e.target.value); setNewTypeError(null) }}
                 placeholder="Type name..."
-                className="w-full rounded-lg border border-[#E8C4A0] px-3 py-2 text-sm text-[#2C1810] focus:outline-none focus:border-[#C4522A]"
+                className="w-full rounded-lg border border-brown-200 px-3 py-2 text-sm text-brown-900 focus:outline-none focus:border-terracotta"
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleAddNewType() } }}
               />
               {newTypeError && <p className="text-xs text-red-500 mt-1">{newTypeError}</p>}
