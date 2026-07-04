@@ -31,8 +31,8 @@ export default async function CopiesPage({
       </Link>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-brown-900">Copies</h1>
-          <p className="text-brown-600 text-sm mt-1">{copies.length} cop{copies.length === 1 ? 'y' : 'ies'}</p>
+          <h1 className="font-serif text-3xl text-brown-900">Exemplares</h1>
+          <p className="text-brown-600 text-sm mt-1">{copies.length} exemplar{copies.length === 1 ? '' : 'es'}</p>
         </div>
         <AddCopyForm publicationId={pubId} />
       </div>
