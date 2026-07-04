@@ -1,4 +1,5 @@
 import { BookOpen, Layers, Users } from 'lucide-react'
+import { Skeleton } from '@/components/ui/Skeleton'
 
 export interface LibraryStats {
   publications: number
@@ -26,7 +27,7 @@ export function StatsStrip({ stats }: { stats: LibraryStats | null }) {
                 <Icon size={20} className="text-[#C4522A]" />
               </div>
               <div className="font-serif text-2xl font-bold text-[#2C1810]">
-                {stats ? stats[key] : '—'}
+                {stats ? stats[key] : <Skeleton className="h-8 w-16 mx-auto" />}
               </div>
               <div className="text-sm text-[#7A4419] font-sans mt-1">{label}</div>
             </div>
