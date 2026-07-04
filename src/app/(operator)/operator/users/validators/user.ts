@@ -17,3 +17,8 @@ export const createUserSchema = z.object({
 })
 
 export type CreateUserFormData = z.infer<typeof createUserSchema>
+
+// Editing never touches the password here — the reset-password flow owns it.
+export const updateUserSchema = createUserSchema.omit({ password: true })
+
+export type UpdateUserFormData = z.infer<typeof updateUserSchema>
