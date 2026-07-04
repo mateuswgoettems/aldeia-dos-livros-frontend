@@ -15,7 +15,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen flex flex-col bg-[#FAF7F2]">
+      <body className="min-h-screen flex flex-col bg-cream">
         <Navbar />
         <main className="flex-1">
           {children}

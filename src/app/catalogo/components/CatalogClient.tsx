@@ -71,19 +71,19 @@ export function CatalogClient({
       {/* Search + filter toggle */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <form onSubmit={handleSearch} className="relative flex-1">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9B5B2A]" />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-brown-500" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por título..."
-            className="w-full pl-10 pr-10 py-3 bg-white border border-[#E8C4A0] rounded-xl text-[#2C1810] placeholder-[#B87340] focus:outline-none focus:border-[#C4522A] font-sans text-sm"
+            className="w-full pl-10 pr-10 py-3 bg-white border border-brown-200 rounded-xl text-brown-900 placeholder-brown-400 focus:outline-none focus:border-terracotta font-sans text-sm"
           />
           {query && (
             <button
               type="button"
               onClick={() => { setQuery(''); router.push(buildCatalogUrl({ typeId: initialTypeId })) }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9B5B2A] hover:text-[#2C1810]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-brown-500 hover:text-brown-900"
             >
               <X size={16} />
             </button>
@@ -93,14 +93,14 @@ export function CatalogClient({
           onClick={() => setShowFilters(!showFilters)}
           className={`flex items-center gap-2 px-4 py-3 rounded-xl border font-sans text-sm font-medium transition-colors ${
             showFilters || activeFiltersCount > 0
-              ? 'bg-[#C4522A] border-[#C4522A] text-white'
-              : 'bg-white border-[#E8C4A0] text-[#7A4419] hover:border-[#C4522A] hover:text-[#C4522A]'
+              ? 'bg-terracotta border-terracotta text-white'
+              : 'bg-white border-brown-200 text-brown-600 hover:border-terracotta hover:text-terracotta'
           }`}
         >
           <SlidersHorizontal size={16} />
           Filtros
           {activeFiltersCount > 0 && (
-            <span className="bg-white text-[#C4522A] rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
+            <span className="bg-white text-terracotta rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
               {activeFiltersCount}
             </span>
           )}
@@ -109,10 +109,10 @@ export function CatalogClient({
 
       {/* Filter panel */}
       {showFilters && (
-        <div className="bg-white border border-[#E8C4A0] rounded-2xl p-5 mb-6">
+        <div className="bg-white border border-brown-200 rounded-2xl p-5 mb-6">
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="flex-1">
-              <p className="text-xs font-sans font-semibold text-[#7A4419] uppercase tracking-wider mb-3">Tipo</p>
+              <p className="text-xs font-sans font-semibold text-brown-600 uppercase tracking-wider mb-3">Tipo</p>
               <div className="flex flex-wrap gap-2">
                 {publicationTypes.map((type) => (
                   <button
@@ -120,8 +120,8 @@ export function CatalogClient({
                     onClick={() => handleTypeFilter(initialTypeId === type.id ? null : type.id)}
                     className={`px-3 py-1.5 rounded-full text-xs font-sans font-medium transition-colors ${
                       initialTypeId === type.id
-                        ? 'bg-[#C4522A] text-white'
-                        : 'bg-[#F2EDE3] text-[#7A4419] hover:bg-[#E8C4A0]'
+                        ? 'bg-terracotta text-white'
+                        : 'bg-cream-dark text-brown-600 hover:bg-brown-200'
                     }`}
                   >
                     {type.description}
@@ -129,23 +129,23 @@ export function CatalogClient({
                 ))}
               </div>
             </div>
-            <div className="sm:border-l sm:pl-6 border-[#E8C4A0]">
-              <p className="text-xs font-sans font-semibold text-[#7A4419] uppercase tracking-wider mb-3">Disponibilidade</p>
+            <div className="sm:border-l sm:pl-6 border-brown-200">
+              <p className="text-xs font-sans font-semibold text-brown-600 uppercase tracking-wider mb-3">Disponibilidade</p>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={availableOnly}
                   onChange={(e) => setAvailableOnly(e.target.checked)}
-                  className="w-4 h-4 accent-[#C4522A]"
+                  className="w-4 h-4 accent-terracotta"
                 />
-                <span className="text-sm text-[#2C1810] font-sans">Apenas disponíveis</span>
+                <span className="text-sm text-brown-900 font-sans">Apenas disponíveis</span>
               </label>
             </div>
           </div>
           {(initialTypeId || availableOnly) && (
             <button
               onClick={() => { setAvailableOnly(false); handleTypeFilter(null) }}
-              className="mt-4 text-xs text-[#C4522A] hover:text-[#9E3F1F] font-medium"
+              className="mt-4 text-xs text-terracotta hover:text-terracotta-dark font-medium"
             >
               Limpar filtros
             </button>
@@ -153,7 +153,7 @@ export function CatalogClient({
         </div>
       )}
 
-      <p className="text-sm text-[#9B5B2A] font-sans mb-5">
+      <p className="text-sm text-brown-500 font-sans mb-5">
         {filtered.length !== publications.length
           ? `${filtered.length} de ${total} obras`
           : `${total} obras no acervo`}
@@ -162,9 +162,9 @@ export function CatalogClient({
       {/* Grid */}
       {filtered.length === 0 ? (
         <div className="text-center py-20">
-          <BookOpen size={48} className="text-[#D4956A] mx-auto mb-4 opacity-50" />
-          <p className="font-serif text-xl text-[#7A4419]">Nenhuma publicação encontrada</p>
-          <p className="text-[#B87340] font-sans mt-2 text-sm">Tente outros termos ou remova os filtros</p>
+          <BookOpen size={48} className="text-brown-300 mx-auto mb-4 opacity-50" />
+          <p className="font-serif text-xl text-brown-600">Nenhuma publicação encontrada</p>
+          <p className="text-brown-400 font-sans mt-2 text-sm">Tente outros termos ou remova os filtros</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -175,9 +175,9 @@ export function CatalogClient({
               <Link
                 key={pub.id}
                 href={`/catalogo/${pub.id}`}
-                className="group bg-white rounded-2xl overflow-hidden shadow-sm border border-[#F2EDE3] hover:shadow-md hover:border-[#D4956A] transition-all duration-300"
+                className="group bg-white rounded-2xl overflow-hidden shadow-sm border border-cream-dark hover:shadow-md hover:border-brown-300 transition-all duration-300"
               >
-                <div className="h-52 bg-gradient-to-br from-[#9B5B2A] to-[#2C1810] flex items-center justify-center relative overflow-hidden">
+                <div className="h-52 bg-gradient-to-br from-brown-500 to-brown-900 flex items-center justify-center relative overflow-hidden">
                   {pub.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -186,7 +186,7 @@ export function CatalogClient({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
-                    <BookOpen size={48} className="text-[#E8C4A0] opacity-50" />
+                    <BookOpen size={48} className="text-brown-200 opacity-50" />
                   )}
                   <div className={`absolute top-3 right-3 text-xs font-sans font-semibold px-2 py-1 rounded-full ${
                     pub.availableCopies > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
@@ -195,14 +195,14 @@ export function CatalogClient({
                   </div>
                 </div>
                 <div className="p-4">
-                  <span className="text-[10px] bg-[#F2EDE3] text-[#7A4419] px-2 py-0.5 rounded-full font-sans inline-block mb-2">
+                  <span className="text-[10px] bg-cream-dark text-brown-600 px-2 py-0.5 rounded-full font-sans inline-block mb-2">
                     {typeLabel}
                   </span>
-                  <h3 className="font-serif text-[#2C1810] font-semibold text-base leading-tight group-hover:text-[#C4522A] transition-colors line-clamp-2 mb-1">
+                  <h3 className="font-serif text-brown-900 font-semibold text-base leading-tight group-hover:text-terracotta transition-colors line-clamp-2 mb-1">
                     {pub.title}
                   </h3>
-                  <p className="text-sm text-[#7A4419] font-sans mb-3">{authorName}</p>
-                  <p className="text-xs text-[#B87340]">{pub.publicationYear}</p>
+                  <p className="text-sm text-brown-600 font-sans mb-3">{authorName}</p>
+                  <p className="text-xs text-brown-400">{pub.publicationYear}</p>
                 </div>
               </Link>
             )
@@ -216,32 +216,32 @@ export function CatalogClient({
           {currentPage > 1 ? (
             <Link
               href={buildCatalogUrl({ q: initialQuery, typeId: initialTypeId, page: currentPage - 1 })}
-              className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#2C1810] hover:bg-[#F2EDE3] transition-colors"
+              className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-900 hover:bg-cream-dark transition-colors"
             >
               <ChevronLeft size={16} />
               Anterior
             </Link>
           ) : (
-            <span className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#B87340] opacity-50 cursor-not-allowed">
+            <span className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-400 opacity-50 cursor-not-allowed">
               <ChevronLeft size={16} />
               Anterior
             </span>
           )}
 
-          <span className="px-4 py-2 text-sm text-[#7A4419] font-sans">
+          <span className="px-4 py-2 text-sm text-brown-600 font-sans">
             {currentPage} / {totalPages}
           </span>
 
           {currentPage < totalPages ? (
             <Link
               href={buildCatalogUrl({ q: initialQuery, typeId: initialTypeId, page: currentPage + 1 })}
-              className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#2C1810] hover:bg-[#F2EDE3] transition-colors"
+              className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-900 hover:bg-cream-dark transition-colors"
             >
               Próximo
               <ChevronRight size={16} />
             </Link>
           ) : (
-            <span className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#B87340] opacity-50 cursor-not-allowed">
+            <span className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-400 opacity-50 cursor-not-allowed">
               Próximo
               <ChevronRight size={16} />
             </span>

@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 export default function HomeLoading() {
   return (
     <div>
-      <div className="bg-[#2C1810] py-20 lg:py-28">
+      <div className="bg-brown-900 py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Skeleton className="h-5 w-36 mb-6 bg-white/10" />
           <Skeleton className="h-12 w-96 mb-3 bg-white/10" />

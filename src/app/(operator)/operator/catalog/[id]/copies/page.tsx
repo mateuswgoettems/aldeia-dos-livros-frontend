@@ -25,18 +25,18 @@ export default async function CopiesPage({
     <div className="p-8">
       <Link
         href={`/operator/catalog/${pubId}`}
-        className="text-sm text-[#C4522A] hover:underline mb-4 block"
+        className="text-sm text-terracotta hover:underline mb-4 block"
       >
         ← {pub.title}
       </Link>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-[#2C1810]">Copies</h1>
-          <p className="text-[#7A4419] text-sm mt-1">{copies.length} cop{copies.length === 1 ? 'y' : 'ies'}</p>
+          <h1 className="font-serif text-3xl text-brown-900">Copies</h1>
+          <p className="text-brown-600 text-sm mt-1">{copies.length} cop{copies.length === 1 ? 'y' : 'ies'}</p>
         </div>
         <AddCopyForm publicationId={pubId} />
       </div>
-      <div className="bg-white rounded-xl border border-[#E8C4A0] overflow-hidden">
+      <div className="bg-white rounded-xl border border-brown-200 overflow-hidden">
         <CopyList copies={copies} publicationId={pubId} />
       </div>
     </div>
