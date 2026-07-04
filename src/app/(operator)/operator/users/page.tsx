@@ -26,20 +26,20 @@ export default async function UsersPage({
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-[#2C1810]">Users</h1>
-          <p className="text-[#7A4419] text-sm mt-1">{total} registered</p>
+          <h1 className="font-serif text-3xl text-[#2C1810]">Usuários</h1>
+          <p className="text-[#7A4419] text-sm mt-1">{total} cadastrados</p>
         </div>
         <Link
           href="/operator/users/new"
           className="flex items-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           <Plus size={16} />
-          New User
+          Novo Usuário
         </Link>
       </div>
 
       {users.length === 0 ? (
-        <p className="text-[#7A4419] text-sm">No users registered yet.</p>
+        <p className="text-[#7A4419] text-sm">Nenhum usuário cadastrado.</p>
       ) : (
         <UsersTable users={users} />
       )}
@@ -48,15 +48,15 @@ export default async function UsersPage({
         <div className="flex items-center gap-3 mt-4 text-sm">
           {page > 1 && (
             <Link href={`/operator/users?page=${page - 1}`} className="text-[#C4522A] hover:text-[#9E3F1F] font-medium">
-              ← Previous
+              ← Anterior
             </Link>
           )}
           <span className="text-[#7A4419]">
-            Page {page} of {totalPages}
+            Página {page} de {totalPages}
           </span>
           {page < totalPages && (
             <Link href={`/operator/users?page=${page + 1}`} className="text-[#C4522A] hover:text-[#9E3F1F] font-medium">
-              Next →
+              Próximo →
             </Link>
           )}
         </div>
