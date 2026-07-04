@@ -58,8 +58,8 @@ export default async function CatalogPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="mb-8">
-        <h1 className="font-serif text-4xl text-[#2C1810] mb-2">Catálogo de Livros</h1>
-        <p className="text-[#7A4419] font-sans">{total} obras no acervo</p>
+        <h1 className="font-serif text-4xl text-brown-900 mb-2">Catálogo de Livros</h1>
+        <p className="text-brown-600 font-sans">{total} obras no acervo</p>
       </div>
       <CatalogClient
         publications={publicationsWithAvailability}

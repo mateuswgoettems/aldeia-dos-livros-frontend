@@ -15,12 +15,12 @@ export default async function OperatorsPage() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-[#2C1810]">Operators</h1>
-          <p className="text-[#7A4419] text-sm mt-1">{operators.length} registered</p>
+          <h1 className="font-serif text-3xl text-brown-900">Operators</h1>
+          <p className="text-brown-600 text-sm mt-1">{operators.length} registered</p>
         </div>
         <Link
           href="/operator/operators/new"
-          className="flex items-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           <Plus size={16} />
           New Operator
@@ -28,32 +28,32 @@ export default async function OperatorsPage() {
       </div>
 
       {operators.length === 0 ? (
-        <p className="text-[#7A4419] text-sm">No operators registered yet.</p>
+        <p className="text-brown-600 text-sm">No operators registered yet.</p>
       ) : (
-        <div className="bg-white rounded-xl border border-[#E8D5C4] overflow-hidden">
+        <div className="bg-white rounded-xl border border-brown-200 overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-[#FDF0EA] border-b border-[#E8D5C4]">
+            <thead className="bg-cream-dark border-b border-brown-200">
               <tr>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Full Name</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Username</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Email</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Created</th>
-                <th className="text-left px-4 py-3 text-[#7A4419] font-medium">Actions</th>
+                <th className="text-left px-4 py-3 text-brown-600 font-medium">Full Name</th>
+                <th className="text-left px-4 py-3 text-brown-600 font-medium">Username</th>
+                <th className="text-left px-4 py-3 text-brown-600 font-medium">Email</th>
+                <th className="text-left px-4 py-3 text-brown-600 font-medium">Created</th>
+                <th className="text-left px-4 py-3 text-brown-600 font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0E4D8]">
+            <tbody className="divide-y divide-brown-100">
               {operators.map((op) => (
-                <tr key={op.id} className="hover:bg-[#FDF8F5] transition-colors">
-                  <td className="px-4 py-3 text-[#2C1810] font-medium">{op.fullName}</td>
-                  <td className="px-4 py-3 text-[#5C3317]">{op.username}</td>
-                  <td className="px-4 py-3 text-[#5C3317]">{op.email}</td>
-                  <td className="px-4 py-3 text-[#7A4419]">
+                <tr key={op.id} className="hover:bg-cream transition-colors">
+                  <td className="px-4 py-3 text-brown-900 font-medium">{op.fullName}</td>
+                  <td className="px-4 py-3 text-brown-700">{op.username}</td>
+                  <td className="px-4 py-3 text-brown-700">{op.email}</td>
+                  <td className="px-4 py-3 text-brown-600">
                     {format(new Date(op.createdAt as string), 'dd/MM/yyyy')}
                   </td>
                   <td className="px-4 py-3">
                     <Link
                       href={`/operator/operators/${op.id}/edit`}
-                      className="text-[#C4522A] hover:text-[#9E3F1F] font-medium transition-colors"
+                      className="text-terracotta hover:text-terracotta-dark font-medium transition-colors"
                     >
                       Edit
                     </Link>

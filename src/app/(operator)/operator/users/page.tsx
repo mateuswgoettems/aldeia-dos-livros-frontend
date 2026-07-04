@@ -26,12 +26,12 @@ export default async function UsersPage({
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-[#2C1810]">Usuários</h1>
-          <p className="text-[#7A4419] text-sm mt-1">{total} cadastrados</p>
+          <h1 className="font-serif text-3xl text-brown-900">Usuários</h1>
+          <p className="text-brown-600 text-sm mt-1">{total} cadastrados</p>
         </div>
         <Link
           href="/operator/users/new"
-          className="flex items-center gap-2 bg-[#C4522A] hover:bg-[#9E3F1F] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           <Plus size={16} />
           Novo Usuário
@@ -39,7 +39,7 @@ export default async function UsersPage({
       </div>
 
       {users.length === 0 ? (
-        <p className="text-[#7A4419] text-sm">Nenhum usuário cadastrado.</p>
+        <p className="text-brown-600 text-sm">Nenhum usuário cadastrado.</p>
       ) : (
         <UsersTable users={users} />
       )}
@@ -47,15 +47,15 @@ export default async function UsersPage({
       {totalPages > 1 && (
         <div className="flex items-center gap-3 mt-4 text-sm">
           {page > 1 && (
-            <Link href={`/operator/users?page=${page - 1}`} className="text-[#C4522A] hover:text-[#9E3F1F] font-medium">
+            <Link href={`/operator/users?page=${page - 1}`} className="text-terracotta hover:text-terracotta-dark font-medium">
               ← Anterior
             </Link>
           )}
-          <span className="text-[#7A4419]">
+          <span className="text-brown-600">
             Página {page} de {totalPages}
           </span>
           {page < totalPages && (
-            <Link href={`/operator/users?page=${page + 1}`} className="text-[#C4522A] hover:text-[#9E3F1F] font-medium">
+            <Link href={`/operator/users?page=${page + 1}`} className="text-terracotta hover:text-terracotta-dark font-medium">
               Próximo →
             </Link>
           )}

@@ -30,29 +30,29 @@ export function CopyList({ copies, publicationId }: CopyListProps) {
   const [updateCopy] = useMutation(UpdateCopyDocument)
 
   if (copies.length === 0) {
-    return <p className="text-[#7A4419] py-8 text-center">No copies registered yet.</p>
+    return <p className="text-brown-600 py-8 text-center">No copies registered yet.</p>
   }
 
   return (
     <table className="w-full text-sm">
-      <thead className="bg-[#F2EDE3] border-b border-[#E8C4A0]">
+      <thead className="bg-cream-dark border-b border-brown-200">
         <tr>
-          <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Code</th>
-          <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Status</th>
-          <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Added</th>
+          <th className="text-left px-4 py-3 font-medium text-brown-900">Code</th>
+          <th className="text-left px-4 py-3 font-medium text-brown-900">Status</th>
+          <th className="text-left px-4 py-3 font-medium text-brown-900">Added</th>
           <th className="px-4 py-3" />
         </tr>
       </thead>
-      <tbody className="divide-y divide-[#F2EDE3]">
+      <tbody className="divide-y divide-cream-dark">
         {copies.map((copy) => (
-          <tr key={copy.id} className="hover:bg-[#FAF7F2]">
-            <td className="px-4 py-3 font-mono text-[#2C1810]">{copy.code}</td>
+          <tr key={copy.id} className="hover:bg-cream">
+            <td className="px-4 py-3 font-mono text-brown-900">{copy.code}</td>
             <td className="px-4 py-3">
               <Badge variant={STATUS_VARIANT[copy.status] ?? 'default'}>
                 {copy.status}
               </Badge>
             </td>
-            <td className="px-4 py-3 text-[#7A4419]">
+            <td className="px-4 py-3 text-brown-600">
               {new Date(copy.createdAt as string).toLocaleDateString('en-US')}
             </td>
             <td className="px-4 py-3 text-right">
