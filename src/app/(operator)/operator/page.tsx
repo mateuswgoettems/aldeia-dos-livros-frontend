@@ -26,16 +26,16 @@ export default async function OperatorDashboard() {
     : 0
 
   const stats = [
-    { label: 'Publications', value: totalPublications, icon: BookOpen, color: 'text-[#C4522A]', bg: 'bg-[#FDF0EA]' },
-    { label: 'Active Loans', value: activeLoans, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Available Copies', value: availableCopies, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Overdue Loans', value: overdueLoans, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
+    { label: 'Publicações', value: totalPublications, icon: BookOpen, color: 'text-[#C4522A]', bg: 'bg-[#FDF0EA]' },
+    { label: 'Empréstimos Ativos', value: activeLoans, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Exemplares Disponíveis', value: availableCopies, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: 'Empréstimos em Atraso', value: overdueLoans, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
   ]
 
   return (
     <div className="p-8">
       <h1 className="font-serif text-3xl text-[#2C1810] mb-2">Dashboard</h1>
-      <p className="text-[#7A4419] mb-8">Overview of library operations</p>
+      <p className="text-[#7A4419] mb-8">Visão geral das operações da biblioteca</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map(({ label, value, icon: Icon, color, bg }) => (
