@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createUserSchema } from './user'
+import { createUserSchema, updateUserSchema } from './user'
 
 const validInput = {
   cpf: '000.000.000-00',
@@ -42,5 +42,19 @@ describe('createUserSchema', () => {
     expect(createUserSchema.safeParse({ ...validInput, fullName: 'x'.repeat(61) }).success).toBe(false)
     expect(createUserSchema.safeParse({ ...validInput, username: 'x'.repeat(21) }).success).toBe(false)
     expect(createUserSchema.safeParse({ ...validInput, phone: 'x'.repeat(14) }).success).toBe(false)
+  })
+})
+
+describe('updateUserSchema', () => {
+  const { password: _pw, ...updateInput } = validInput
+
+  it('accepts a valid input without password', () => {
+    expect(updateUserSchema.safeParse(updateInput).success).toBe(true)
+  })
+
+  it('enforces the same field rules as creation', () => {
+    expect(updateUserSchema.safeParse({ ...updateInput, email: 'nope' }).success).toBe(false)
+    expect(updateUserSchema.safeParse({ ...updateInput, fullName: '' }).success).toBe(false)
+    expect(updateUserSchema.safeParse({ ...updateInput, role: 'ADMIN' }).success).toBe(false)
   })
 })
