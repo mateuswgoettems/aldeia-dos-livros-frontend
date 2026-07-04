@@ -16,7 +16,8 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
     client.query({ query: CopiesDocument, variables: { filter: { publicationId } } }),
   ])
 
-  if (pubRes.status === 'rejected' || !pubRes.value.data?.publication) notFound()
+  if (pubRes.status === 'rejected') throw new Error('Não foi possível carregar este livro. Tente novamente.')
+  if (!pubRes.value.data?.publication) notFound()
 
   const pub = pubRes.value.data.publication
   const copies = copiesRes.status === 'fulfilled' ? (copiesRes.value.data?.copies ?? []) : []
@@ -70,10 +71,10 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
           </div>
 
           {availableCopies > 0 && (
-            <button className="w-full mt-3 bg-[#C4522A] hover:bg-[#9E3F1F] text-white font-sans font-medium py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
-              <BookMarked size={18} />
-              Reservar este livro
-            </button>
+            <div className="mt-3 flex items-start gap-3 bg-[#F2EDE3] border border-[#E8C4A0] rounded-xl p-4 text-sm font-sans text-[#7A4419]">
+              <BookMarked size={18} className="text-[#C4522A] shrink-0 mt-0.5" />
+              <span>Para solicitar o empréstimo, dirija-se ao balcão da biblioteca com sua carteirinha.</span>
+            </div>
           )}
         </div>
 
