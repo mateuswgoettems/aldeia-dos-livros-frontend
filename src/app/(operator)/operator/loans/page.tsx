@@ -31,22 +31,22 @@ export default async function LoansPage({
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-[#2C1810]">Loans</h1>
-          <p className="text-[#7A4419] text-sm mt-1">{total} total</p>
+          <h1 className="font-serif text-3xl text-[#2C1810]">Empréstimos</h1>
+          <p className="text-[#7A4419] text-sm mt-1">{total} no total</p>
         </div>
         <Link
           href="/operator/loans/new"
           className="inline-flex items-center gap-2 bg-[#C4522A] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#9E3F1F] transition-colors"
         >
           <Plus size={16} />
-          New Loan
+          Novo Empréstimo
         </Link>
       </div>
 
       <div className="flex gap-2 mb-6">
         {[
-          { label: 'All', value: '' },
-          { label: 'Active', value: 'active' },
+          { label: 'Todos', value: '' },
+          { label: 'Ativos', value: 'active' },
         ].map(({ label, value }) => (
           <Link
             key={value}
@@ -66,10 +66,10 @@ export default async function LoansPage({
         <table className="w-full text-sm">
           <thead className="bg-[#F2EDE3] border-b border-[#E8C4A0]">
             <tr>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">User</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Copy</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Loaned on</th>
-              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Expected return</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Usuário</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Exemplar</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Emprestado em</th>
+              <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Devolução prevista</th>
               <th className="text-left px-4 py-3 font-medium text-[#2C1810]">Status</th>
               <th className="px-4 py-3" />
             </tr>
@@ -86,13 +86,17 @@ export default async function LoansPage({
                   {format(new Date(loan.expectedReturnDate as string), 'MMM dd, yyyy')}
                 </td>
                 <td className="px-4 py-3">
-                  <Badge variant={loan.isOverdue ? 'error' : 'success'}>
-                    {loan.isOverdue ? 'Overdue' : 'Active'}
-                  </Badge>
+                  {loan.copy?.status === 'AVAILABLE' ? (
+                    <Badge variant="default">Devolvido</Badge>
+                  ) : loan.isOverdue ? (
+                    <Badge variant="error">Em atraso</Badge>
+                  ) : (
+                    <Badge variant="success">Ativo</Badge>
+                  )}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Link href={`/operator/loans/${loan.id}`} className="text-[#C4522A] hover:underline">
-                    View
+                    Ver
                   </Link>
                 </td>
               </tr>
@@ -100,24 +104,24 @@ export default async function LoansPage({
           </tbody>
         </table>
         {items.length === 0 && (
-          <p className="text-center py-12 text-[#7A4419]">No loans found.</p>
+          <p className="text-center py-12 text-[#7A4419]">Nenhum empréstimo encontrado.</p>
         )}
       </div>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-4 text-sm">
-          <span className="text-[#7A4419]">Page {page} of {totalPages}</span>
+          <span className="text-[#7A4419]">Página {page} de {totalPages}</span>
           <div className="flex gap-2">
             {page > 1 && (
               <Link href={`?page=${page - 1}${filter ? `&filter=${filter}` : ''}`}
                 className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]">
-                Previous
+                Anterior
               </Link>
             )}
             {page < totalPages && (
               <Link href={`?page=${page + 1}${filter ? `&filter=${filter}` : ''}`}
                 className="px-3 py-1 border border-[#E8C4A0] rounded-lg text-[#2C1810] hover:bg-[#F2EDE3]">
-                Next
+                Próximo
               </Link>
             )}
           </div>
