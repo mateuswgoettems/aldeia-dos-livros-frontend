@@ -11,8 +11,8 @@ import { Button } from '@/components/ui/Button'
 import { resolveLoginRedirect } from '@/lib/auth/jwt'
 
 const schema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  email: z.string().email('Email inválido'),
+  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -39,7 +39,7 @@ function LoginForm() {
 
     if (!res.ok) {
       const data = (await res.json()) as { error: string }
-      setServerError(data.error ?? 'Login failed')
+      setServerError(data.error ?? 'Não foi possível entrar. Verifique seus dados.')
       return
     }
 
@@ -62,7 +62,7 @@ function LoginForm() {
         {...register('email')}
       />
       <Input
-        label="Password"
+        label="Senha"
         type="password"
         autoComplete="current-password"
         error={errors.password?.message}
@@ -74,7 +74,7 @@ function LoginForm() {
         </p>
       )}
       <Button type="submit" loading={isSubmitting} className="w-full">
-        Sign in
+        Entrar
       </Button>
     </form>
   )
@@ -91,7 +91,7 @@ export default function LoginPage() {
           <p className="text-brown-600 mt-1 text-sm">Acesse sua conta</p>
         </div>
         <div className="bg-white rounded-2xl border border-brown-200 p-8 shadow-sm">
-          <h2 className="font-serif text-xl text-brown-900 mb-6">Sign in</h2>
+          <h2 className="font-serif text-xl text-brown-900 mb-6">Entrar</h2>
           <Suspense>
             <LoginForm />
           </Suspense>
