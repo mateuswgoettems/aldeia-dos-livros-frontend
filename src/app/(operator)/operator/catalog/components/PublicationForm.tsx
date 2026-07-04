@@ -207,7 +207,12 @@ export function PublicationForm({ publicationId, defaultValues }: PublicationFor
               />
               {newTypeError && <p className="text-xs text-red-500 mt-1">{newTypeError}</p>}
             </div>
-            <Button type="button" onClick={() => void handleAddNewType()} loading={creatingType} className="shrink-0">
+            <Button
+              type="button"
+              onClick={() => void handleAddNewType()}
+              loading={creatingType}
+              className="shrink-0"
+            >
               Add
             </Button>
             <Button
