@@ -29,7 +29,6 @@ export default function Footer() {
                 { href: '/', label: 'Início' },
                 { href: '/catalogo', label: 'Catálogo de Livros' },
                 { href: '/minha-area', label: 'Minha Área' },
-                { href: '/operator', label: 'Painel do Operador' },
               ].map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="hover:text-[#FAF7F2] transition-colors">

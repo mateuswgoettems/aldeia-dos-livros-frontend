@@ -30,18 +30,16 @@ export default function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [entityType, setEntityType] = useState<string | null>(null)
+  const [entityType, setEntityType] = useState<string | null>(getEntityType)
 
   useEffect(() => {
-    const current = getEntityType()
-    if (current !== entityType) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setEntityType(current)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    setEntityType(getEntityType())
   }, [pathname])
 
   const isLoggedIn = entityType !== null
+  const visibleNavLinks = navLinks.filter(
+    (link) => link.href !== '/minha-area' || entityType !== 'operator',
+  )
   const areaLink =
     entityType === 'operator'
       ? { href: '/operator', label: 'Dashboard' }
@@ -71,7 +69,7 @@ export default function Navbar() {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
+            {visibleNavLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -130,7 +128,7 @@ export default function Navbar() {
       {menuOpen && (
         <div className="md:hidden bg-[#3D2314] border-t border-[#5C3317]">
           <nav className="flex flex-col px-4 py-3 gap-1">
-            {navLinks.map((link) => (
+            {visibleNavLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
