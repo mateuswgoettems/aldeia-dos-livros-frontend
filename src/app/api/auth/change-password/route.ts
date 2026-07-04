@@ -61,8 +61,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status })
   }
 
-  const { accessToken, refreshToken } = json.data.changePassword
-  const res = NextResponse.json({ ok: true })
+  const { accessToken, refreshToken, entityType } = json.data.changePassword
+  const res = NextResponse.json({ ok: true, entityType })
 
   // Same cookie contract as the login route: the fresh tokens replace the
   // ones carrying the stale mustChangePassword claim.
