@@ -19,14 +19,17 @@ type Publication = {
 
 type PublicationType = { id: number; description: string }
 
-function buildCatalogUrl(params: { q?: string; page?: number; typeId?: number | null }) {
+function buildCatalogUrl(params: { q?: string; isbn?: string; page?: number; typeId?: number | null }) {
   const p = new URLSearchParams()
   if (params.q) p.set('q', params.q)
+  if (params.isbn) p.set('isbn', params.isbn)
   if (params.page && params.page > 1) p.set('page', String(params.page))
   if (params.typeId) p.set('typeId', String(params.typeId))
   const qs = p.toString()
   return qs ? `/catalogo?${qs}` : '/catalogo'
 }
+
+type SearchMode = 'title' | 'isbn'
 
 export function CatalogClient({
   publications,
@@ -35,6 +38,7 @@ export function CatalogClient({
   currentPage,
   totalPages,
   initialQuery,
+  initialIsbn,
   initialTypeId,
 }: {
   publications: Publication[]
@@ -43,10 +47,12 @@ export function CatalogClient({
   currentPage: number
   totalPages: number
   initialQuery: string
+  initialIsbn: string
   initialTypeId: number | null
 }) {
   const router = useRouter()
-  const [query, setQuery] = useState(initialQuery)
+  const [searchMode, setSearchMode] = useState<SearchMode>(initialIsbn ? 'isbn' : 'title')
+  const [query, setQuery] = useState(initialIsbn || initialQuery)
   const [availableOnly, setAvailableOnly] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
 
@@ -57,11 +63,20 @@ export function CatalogClient({
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    router.push(buildCatalogUrl({ q: query, typeId: initialTypeId }))
+    if (searchMode === 'isbn') {
+      router.push(buildCatalogUrl({ isbn: query, typeId: initialTypeId }))
+    } else {
+      router.push(buildCatalogUrl({ q: query, typeId: initialTypeId }))
+    }
+  }
+
+  const handleModeChange = (mode: SearchMode) => {
+    setSearchMode(mode)
+    setQuery('')
   }
 
   const handleTypeFilter = (typeId: number | null) => {
-    router.push(buildCatalogUrl({ q: initialQuery, typeId, page: 1 }))
+    router.push(buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId, page: 1 }))
   }
 
   const activeFiltersCount = (initialTypeId ? 1 : 0) + (availableOnly ? 1 : 0)
@@ -70,25 +85,43 @@ export function CatalogClient({
     <div>
       {/* Search + filter toggle */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <form onSubmit={handleSearch} className="relative flex-1">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-brown-500" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por título..."
-            className="w-full pl-10 pr-10 py-3 bg-white border border-brown-200 rounded-xl text-brown-900 placeholder-brown-400 focus:outline-none focus:border-terracotta font-sans text-sm"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => { setQuery(''); router.push(buildCatalogUrl({ typeId: initialTypeId })) }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-brown-500 hover:text-brown-900"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </form>
+        <div className="flex-1">
+          <div className="flex gap-1 mb-2">
+            {(['title', 'isbn'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => handleModeChange(mode)}
+                className={`px-3 py-1 rounded-full text-xs font-sans font-medium transition-colors ${
+                  searchMode === mode
+                    ? 'bg-brown-900 text-cream'
+                    : 'text-brown-500 hover:text-brown-900'
+                }`}
+              >
+                {mode === 'title' ? 'Título' : 'ISBN'}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={handleSearch} className="relative">
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-brown-500" />
+            <input
+              type={searchMode === 'isbn' ? 'text' : 'text'}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={searchMode === 'isbn' ? 'Buscar por ISBN...' : 'Buscar por título...'}
+              className="w-full pl-10 pr-10 py-3 bg-white border border-brown-200 rounded-xl text-brown-900 placeholder-brown-400 focus:outline-none focus:border-terracotta font-sans text-sm"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => { setQuery(''); router.push(buildCatalogUrl({ typeId: initialTypeId })) }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-brown-500 hover:text-brown-900"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </form>
+        </div>
         <button
           onClick={() => setShowFilters(!showFilters)}
           className={`flex items-center gap-2 px-4 py-3 rounded-xl border font-sans text-sm font-medium transition-colors ${
@@ -215,7 +248,7 @@ export function CatalogClient({
         <div className="flex items-center justify-center gap-2 mt-10">
           {currentPage > 1 ? (
             <Link
-              href={buildCatalogUrl({ q: initialQuery, typeId: initialTypeId, page: currentPage - 1 })}
+              href={buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId: initialTypeId, page: currentPage - 1 })}
               className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-900 hover:bg-cream-dark transition-colors"
             >
               <ChevronLeft size={16} />
@@ -234,7 +267,7 @@ export function CatalogClient({
 
           {currentPage < totalPages ? (
             <Link
-              href={buildCatalogUrl({ q: initialQuery, typeId: initialTypeId, page: currentPage + 1 })}
+              href={buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId: initialTypeId, page: currentPage + 1 })}
               className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-900 hover:bg-cream-dark transition-colors"
             >
               Próximo

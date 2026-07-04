@@ -22,8 +22,8 @@ export function proxy(req: NextRequest) {
   const token = req.cookies.get('access_token')?.value
   const payload = token ? decodeJwtPayload(token) : null
 
-  // A provisional password blocks the user areas until it is changed.
-  if (payload?.mustChangePassword && payload.entityType === 'user') {
+  // A provisional password blocks access until it is changed.
+  if (payload?.mustChangePassword) {
     return redirectTo(req, '/alterar-senha')
   }
 
