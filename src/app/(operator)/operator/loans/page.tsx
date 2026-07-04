@@ -17,15 +17,22 @@ export default async function LoansPage({
   const filter = params.filter
 
   const client = await getApolloClient()
+
+  // "overdue" is not a server-side filter value — fetch all active loans and
+  // filter client-side. Libraries rarely have thousands of overdue loans at once.
+  const isOverdueTab = filter === 'overdue'
   const { data } = await client.query({
     query: LoansDocument,
     variables: {
-      pagination: { page, limit: 20 },
-      filter: filter === 'active' ? { status: 'ACTIVE' } : undefined,
+      pagination: isOverdueTab ? { page: 1, limit: 200 } : { page, limit: 20 },
+      filter: filter === 'active' || isOverdueTab ? { status: 'ACTIVE' } : undefined,
     },
   })
 
-  const { items, total, totalPages } = data.loans
+  const allItems = data.loans.items
+  const items = isOverdueTab ? allItems.filter((l) => l.isOverdue) : allItems
+  const total = isOverdueTab ? items.length : data.loans.total
+  const totalPages = isOverdueTab ? 1 : data.loans.totalPages
 
   return (
     <div className="p-8">
@@ -47,6 +54,7 @@ export default async function LoansPage({
         {[
           { label: 'Todos', value: '' },
           { label: 'Ativos', value: 'active' },
+          { label: 'Em atraso', value: 'overdue' },
         ].map(({ label, value }) => (
           <Link
             key={value}
