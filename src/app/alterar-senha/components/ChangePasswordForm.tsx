@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { resolveLoginRedirect } from '@/lib/auth/jwt'
 import {
   changePasswordSchema,
   ChangePasswordFormData,
@@ -38,10 +39,11 @@ export function ChangePasswordForm() {
       return
     }
 
+    const data = (await res.json()) as { ok: true; entityType: string }
     // Full-page navigation: the auth cookies just changed, and the client
     // router may hold RSC payloads prefetched with the old (still-flagged)
     // token, which would bounce the user straight back here.
-    window.location.assign('/minha-area')
+    window.location.assign(resolveLoginRedirect(data.entityType, null))
   }
 
   return (
