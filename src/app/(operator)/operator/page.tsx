@@ -26,7 +26,7 @@ export default async function OperatorDashboard() {
     : 0
 
   const stats = [
-    { label: 'Publicações', value: totalPublications, icon: BookOpen, color: 'text-[#C4522A]', bg: 'bg-[#FDF0EA]' },
+    { label: 'Publicações', value: totalPublications, icon: BookOpen, color: 'text-terracotta', bg: 'bg-cream-dark' },
     { label: 'Empréstimos Ativos', value: activeLoans, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50' },
     { label: 'Exemplares Disponíveis', value: availableCopies, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
     { label: 'Empréstimos em Atraso', value: overdueLoans, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
@@ -34,18 +34,18 @@ export default async function OperatorDashboard() {
 
   return (
     <div className="p-8">
-      <h1 className="font-serif text-3xl text-[#2C1810] mb-2">Dashboard</h1>
-      <p className="text-[#7A4419] mb-8">Visão geral das operações da biblioteca</p>
+      <h1 className="font-serif text-3xl text-brown-900 mb-2">Dashboard</h1>
+      <p className="text-brown-600 mb-8">Visão geral das operações da biblioteca</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className="bg-white rounded-xl border border-[#E8D5C4] p-6 flex items-center gap-4">
+          <div key={label} className="bg-white rounded-xl border border-brown-200 p-6 flex items-center gap-4">
             <div className={`${bg} p-3 rounded-lg`}>
               <Icon size={24} className={color} />
             </div>
             <div>
-              <p className="text-sm text-[#7A4419] font-medium">{label}</p>
-              <p className="text-2xl font-bold text-[#2C1810]">{value}</p>
+              <p className="text-sm text-brown-600 font-medium">{label}</p>
+              <p className="text-2xl font-bold text-brown-900">{value}</p>
             </div>
           </div>
         ))}

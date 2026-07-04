@@ -14,11 +14,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const base =
-      'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4522A] disabled:opacity-50 disabled:cursor-not-allowed'
+      'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta disabled:opacity-50 disabled:cursor-not-allowed'
     const variants = {
-      primary: 'bg-[#C4522A] text-white hover:bg-[#9E3F1F]',
-      secondary: 'border border-[#E8C4A0] text-[#2C1810] hover:bg-[#F2EDE3]',
-      ghost: 'text-[#7A4419] hover:bg-[#F2EDE3]',
+      primary: 'bg-terracotta text-white hover:bg-terracotta-dark',
+      secondary: 'border border-brown-200 text-brown-900 hover:bg-cream-dark',
+      ghost: 'text-brown-600 hover:bg-cream-dark',
     }
     return (
       <button

@@ -28,14 +28,14 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
   }, [pathname])
 
   const sidebar = (
-    <aside className="w-56 bg-[#2C1810] flex flex-col h-full">
-      <div className="px-6 py-5 border-b border-[#3D2314] flex items-center justify-between">
+    <aside className="w-56 bg-brown-900 flex flex-col h-full">
+      <div className="px-6 py-5 border-b border-brown-800 flex items-center justify-between">
         <div>
-          <span className="font-serif text-[#FAF7F2] text-lg">Aldeia dos Livros</span>
-          <p className="text-[#7A4419] text-xs mt-0.5">Painel do Operador</p>
+          <span className="font-serif text-cream text-lg">Aldeia dos Livros</span>
+          <p className="text-brown-600 text-xs mt-0.5">Painel do Operador</p>
         </div>
         <button
-          className="md:hidden text-[#B87340] hover:text-[#FAF7F2] transition-colors"
+          className="md:hidden text-brown-400 hover:text-cream transition-colors"
           onClick={() => setSidebarOpen(false)}
         >
           <X size={18} />
@@ -49,8 +49,8 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
             className={clsx(
               'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors',
               pathname.startsWith(href)
-                ? 'bg-[#C4522A] text-white'
-                : 'text-[#B87340] hover:bg-[#3D2314] hover:text-[#FAF7F2]'
+                ? 'bg-terracotta text-white'
+                : 'text-brown-400 hover:bg-brown-800 hover:text-cream'
             )}
           >
             <Icon size={16} />
@@ -58,10 +58,10 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
           </Link>
         ))}
       </nav>
-      <div className="px-3 py-4 border-t border-[#3D2314]">
+      <div className="px-3 py-4 border-t border-brown-800">
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#B87340] hover:bg-[#3D2314] hover:text-[#FAF7F2] transition-colors"
+          className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-sm text-brown-400 hover:bg-brown-800 hover:text-cream transition-colors"
         >
           <LogOut size={16} />
           Sair
@@ -71,7 +71,7 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] flex">
+    <div className="min-h-screen bg-cream flex">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
@@ -95,14 +95,14 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile top bar */}
-        <div className="md:hidden flex items-center gap-3 px-4 py-3 bg-white border-b border-[#E8C4A0] sticky top-0 z-10">
+        <div className="md:hidden flex items-center gap-3 px-4 py-3 bg-white border-b border-brown-200 sticky top-0 z-10">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="text-[#7A4419] hover:text-[#2C1810] transition-colors"
+            className="text-brown-600 hover:text-brown-900 transition-colors"
           >
             <Menu size={22} />
           </button>
-          <span className="font-serif text-[#2C1810] text-base">Painel do Operador</span>
+          <span className="font-serif text-brown-900 text-base">Painel do Operador</span>
         </div>
 
         <main className="flex-1 overflow-auto">{children}</main>
