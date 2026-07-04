@@ -7,9 +7,9 @@ const PAGE_SIZE = 20
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; typeId?: string }>
+  searchParams: Promise<{ q?: string; isbn?: string; page?: string; typeId?: string }>
 }) {
-  const { q, page: pageParam, typeId } = await searchParams
+  const { q, isbn, page: pageParam, typeId } = await searchParams
   const page = Math.max(1, Number(pageParam) || 1)
   const parsedTypeId = typeId ? Number(typeId) : undefined
 
@@ -22,6 +22,7 @@ export default async function CatalogPage({
         pagination: { page, limit: PAGE_SIZE },
         filter: {
           ...(q ? { title: q } : {}),
+          ...(isbn ? { isbn } : {}),
           ...(parsedTypeId ? { publicationTypeId: parsedTypeId } : {}),
         },
       },
@@ -68,6 +69,7 @@ export default async function CatalogPage({
         currentPage={page}
         totalPages={totalPages}
         initialQuery={q ?? ''}
+        initialIsbn={isbn ?? ''}
         initialTypeId={parsedTypeId ?? null}
       />
     </div>
