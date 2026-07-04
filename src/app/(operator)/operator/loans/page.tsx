@@ -95,8 +95,11 @@ export default async function LoansPage({
                   )}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Link href={`/operator/loans/${loan.id}`} className="text-terracotta hover:underline">
-                    Ver
+                  <Link
+                    href={`/operator/loans/${loan.id}`}
+                    className="text-terracotta hover:underline text-sm font-medium"
+                  >
+                    {loan.copy?.status === 'AVAILABLE' ? 'Detalhes' : 'Devolver'}
                   </Link>
                 </td>
               </tr>
