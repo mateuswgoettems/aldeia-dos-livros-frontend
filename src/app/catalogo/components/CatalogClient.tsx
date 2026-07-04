@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { BookOpen, Search, X, SlidersHorizontal } from 'lucide-react'
+import { BookOpen, Search, X, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react'
 
 type Publication = {
   id: number
@@ -16,59 +17,78 @@ type Publication = {
   totalCopies: number
 }
 
+type PublicationType = { id: number; description: string }
+
+function buildCatalogUrl(params: { q?: string; page?: number; typeId?: number | null }) {
+  const p = new URLSearchParams()
+  if (params.q) p.set('q', params.q)
+  if (params.page && params.page > 1) p.set('page', String(params.page))
+  if (params.typeId) p.set('typeId', String(params.typeId))
+  const qs = p.toString()
+  return qs ? `/catalogo?${qs}` : '/catalogo'
+}
+
 export function CatalogClient({
   publications,
+  publicationTypes,
+  total,
+  currentPage,
+  totalPages,
   initialQuery,
+  initialTypeId,
 }: {
   publications: Publication[]
-  initialQuery?: string
+  publicationTypes: PublicationType[]
+  total: number
+  currentPage: number
+  totalPages: number
+  initialQuery: string
+  initialTypeId: number | null
 }) {
-  const [query, setQuery] = useState(initialQuery ?? '')
-  const [selectedType, setSelectedType] = useState<string | null>(null)
+  const router = useRouter()
+  const [query, setQuery] = useState(initialQuery)
   const [availableOnly, setAvailableOnly] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
 
-  const allTypes = useMemo(
-    () => Array.from(new Set(publications.map((p) => p.publicationType?.description ?? 'Sem categoria'))).sort(),
-    [publications],
+  const filtered = useMemo(
+    () => (availableOnly ? publications.filter((p) => p.availableCopies > 0) : publications),
+    [availableOnly, publications],
   )
 
-  const filtered = useMemo(() => {
-    return publications.filter((pub) => {
-      const authorNames = pub.authors?.map((a) => a.name).join(' ') ?? ''
-      const matchesQuery =
-        !query ||
-        pub.title.toLowerCase().includes(query.toLowerCase()) ||
-        authorNames.toLowerCase().includes(query.toLowerCase())
-      const matchesType =
-        !selectedType ||
-        (pub.publicationType?.description ?? 'Sem categoria') === selectedType
-      const matchesAvailable = !availableOnly || pub.availableCopies > 0
-      return matchesQuery && matchesType && matchesAvailable
-    })
-  }, [query, selectedType, availableOnly, publications])
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    router.push(buildCatalogUrl({ q: query, typeId: initialTypeId }))
+  }
 
-  const activeFiltersCount = (selectedType ? 1 : 0) + (availableOnly ? 1 : 0)
+  const handleTypeFilter = (typeId: number | null) => {
+    router.push(buildCatalogUrl({ q: initialQuery, typeId, page: 1 }))
+  }
+
+  const activeFiltersCount = (initialTypeId ? 1 : 0) + (availableOnly ? 1 : 0)
 
   return (
     <div>
-      {/* Search + Filters bar */}
+      {/* Search + filter toggle */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
+        <form onSubmit={handleSearch} className="relative flex-1">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9B5B2A]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por título ou autor..."
-            className="w-full pl-10 pr-4 py-3 bg-white border border-[#E8C4A0] rounded-xl text-[#2C1810] placeholder-[#B87340] focus:outline-none focus:border-[#C4522A] font-sans text-sm"
+            placeholder="Buscar por título..."
+            className="w-full pl-10 pr-10 py-3 bg-white border border-[#E8C4A0] rounded-xl text-[#2C1810] placeholder-[#B87340] focus:outline-none focus:border-[#C4522A] font-sans text-sm"
           />
           {query && (
-            <button onClick={() => setQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9B5B2A] hover:text-[#2C1810]">
+            <button
+              type="button"
+              onClick={() => { setQuery(''); router.push(buildCatalogUrl({ typeId: initialTypeId })) }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9B5B2A] hover:text-[#2C1810]"
+            >
               <X size={16} />
             </button>
           )}
-        </div>
+        </form>
         <button
           onClick={() => setShowFilters(!showFilters)}
           className={`flex items-center gap-2 px-4 py-3 rounded-xl border font-sans text-sm font-medium transition-colors ${
@@ -94,17 +114,17 @@ export function CatalogClient({
             <div className="flex-1">
               <p className="text-xs font-sans font-semibold text-[#7A4419] uppercase tracking-wider mb-3">Tipo</p>
               <div className="flex flex-wrap gap-2">
-                {allTypes.map((type) => (
+                {publicationTypes.map((type) => (
                   <button
-                    key={type}
-                    onClick={() => setSelectedType(selectedType === type ? null : type)}
+                    key={type.id}
+                    onClick={() => handleTypeFilter(initialTypeId === type.id ? null : type.id)}
                     className={`px-3 py-1.5 rounded-full text-xs font-sans font-medium transition-colors ${
-                      selectedType === type
+                      initialTypeId === type.id
                         ? 'bg-[#C4522A] text-white'
                         : 'bg-[#F2EDE3] text-[#7A4419] hover:bg-[#E8C4A0]'
                     }`}
                   >
-                    {type}
+                    {type.description}
                   </button>
                 ))}
               </div>
@@ -122,9 +142,9 @@ export function CatalogClient({
               </label>
             </div>
           </div>
-          {activeFiltersCount > 0 && (
+          {(initialTypeId || availableOnly) && (
             <button
-              onClick={() => { setSelectedType(null); setAvailableOnly(false) }}
+              onClick={() => { setAvailableOnly(false); handleTypeFilter(null) }}
               className="mt-4 text-xs text-[#C4522A] hover:text-[#9E3F1F] font-medium"
             >
               Limpar filtros
@@ -133,9 +153,10 @@ export function CatalogClient({
         </div>
       )}
 
-      {/* Results count */}
       <p className="text-sm text-[#9B5B2A] font-sans mb-5">
-        {filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'} encontrados
+        {filtered.length !== publications.length
+          ? `${filtered.length} de ${total} obras`
+          : `${total} obras no acervo`}
       </p>
 
       {/* Grid */}
@@ -168,9 +189,7 @@ export function CatalogClient({
                     <BookOpen size={48} className="text-[#E8C4A0] opacity-50" />
                   )}
                   <div className={`absolute top-3 right-3 text-xs font-sans font-semibold px-2 py-1 rounded-full ${
-                    pub.availableCopies > 0
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
+                    pub.availableCopies > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                   }`}>
                     {pub.availableCopies > 0 ? `${pub.availableCopies} disp.` : 'Emprestado'}
                   </div>
@@ -188,6 +207,45 @@ export function CatalogClient({
               </Link>
             )
           })}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 mt-10">
+          {currentPage > 1 ? (
+            <Link
+              href={buildCatalogUrl({ q: initialQuery, typeId: initialTypeId, page: currentPage - 1 })}
+              className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#2C1810] hover:bg-[#F2EDE3] transition-colors"
+            >
+              <ChevronLeft size={16} />
+              Anterior
+            </Link>
+          ) : (
+            <span className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#B87340] opacity-50 cursor-not-allowed">
+              <ChevronLeft size={16} />
+              Anterior
+            </span>
+          )}
+
+          <span className="px-4 py-2 text-sm text-[#7A4419] font-sans">
+            {currentPage} / {totalPages}
+          </span>
+
+          {currentPage < totalPages ? (
+            <Link
+              href={buildCatalogUrl({ q: initialQuery, typeId: initialTypeId, page: currentPage + 1 })}
+              className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#2C1810] hover:bg-[#F2EDE3] transition-colors"
+            >
+              Próximo
+              <ChevronRight size={16} />
+            </Link>
+          ) : (
+            <span className="flex items-center gap-1 px-4 py-2 border border-[#E8C4A0] rounded-lg text-sm text-[#B87340] opacity-50 cursor-not-allowed">
+              Próximo
+              <ChevronRight size={16} />
+            </span>
+          )}
         </div>
       )}
     </div>
