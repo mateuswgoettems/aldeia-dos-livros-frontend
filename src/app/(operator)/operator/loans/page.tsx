@@ -3,6 +3,7 @@ import { LoansDocument } from '@/gql/__generated__/graphql'
 import { Badge } from '@/components/ui/Badge'
 import Link from 'next/link'
 import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import { Plus } from 'lucide-react'
 
 interface SearchParams { page?: string; filter?: string }
@@ -88,10 +89,10 @@ export default async function LoansPage({
                 <td className="px-4 py-3 text-brown-900">{loan.user?.fullName ?? '—'}</td>
                 <td className="px-4 py-3 text-brown-600">#{loan.copyId}</td>
                 <td className="px-4 py-3 text-brown-600">
-                  {format(new Date(loan.loanDateTime as string), 'MMM dd, yyyy')}
+                  {format(new Date(loan.loanDateTime as string), 'dd/MM/yyyy', { locale: ptBR })}
                 </td>
                 <td className="px-4 py-3 text-brown-600">
-                  {format(new Date(loan.expectedReturnDate as string), 'MMM dd, yyyy')}
+                  {format(new Date(loan.expectedReturnDate as string), 'dd/MM/yyyy', { locale: ptBR })}
                 </td>
                 <td className="px-4 py-3">
                   {loan.copy?.status === 'AVAILABLE' ? (
