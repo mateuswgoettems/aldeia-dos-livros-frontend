@@ -56,6 +56,7 @@ export default async function CatalogPage({
           <thead className="bg-cream-dark border-b border-brown-200">
             <tr>
               <th className="text-left px-4 py-3 font-medium text-brown-900">Título</th>
+              <th className="text-left px-4 py-3 font-medium text-brown-900">Autores</th>
               <th className="text-left px-4 py-3 font-medium text-brown-900">Tipo</th>
               <th className="text-left px-4 py-3 font-medium text-brown-900">Ano</th>
               <th className="text-left px-4 py-3 font-medium text-brown-900">ISBN</th>
@@ -66,6 +67,9 @@ export default async function CatalogPage({
             {items.map((pub) => (
               <tr key={pub.id} className="hover:bg-cream transition-colors">
                 <td className="px-4 py-3 font-medium text-brown-900">{pub.title}</td>
+                <td className="px-4 py-3 text-brown-600 text-xs">
+                  {pub.authors?.map((a) => a.name).join(', ') || '—'}
+                </td>
                 <td className="px-4 py-3">
                   <Badge>{pub.publicationType?.description ?? '—'}</Badge>
                 </td>
