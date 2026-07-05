@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { BookOpen, ArrowLeft, BookMarked, Clock, Hash, Building } from 'lucide-react'
+import { BookOpen, ArrowLeft, BookMarked, Clock, Hash, Building, Layers } from 'lucide-react'
 import { getApolloClient } from '@/lib/apollo/client'
 import { PublicationDocument, CopiesDocument, PublicationsDocument } from '@/gql/__generated__/graphql'
 
@@ -107,6 +107,13 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
                 <Building size={16} className="text-terracotta mb-2" />
                 <div className="text-xs text-brown-500 font-sans mb-1">Editora</div>
                 <div className="text-sm font-semibold text-brown-900 font-sans">{pub.publisher}</div>
+              </div>
+            )}
+            {pub.edition && (
+              <div className="bg-cream-dark rounded-xl p-4 border border-brown-200">
+                <Layers size={16} className="text-terracotta mb-2" />
+                <div className="text-xs text-brown-500 font-sans mb-1">Edição</div>
+                <div className="text-sm font-semibold text-brown-900 font-sans">{pub.edition}</div>
               </div>
             )}
           </div>
