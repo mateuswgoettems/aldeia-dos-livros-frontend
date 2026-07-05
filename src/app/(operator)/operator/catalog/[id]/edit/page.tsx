@@ -17,7 +17,7 @@ export default async function EditPublicationPage({
 
   return (
     <div className="p-8">
-      <h1 className="font-serif text-3xl text-brown-900 mb-6">Edit Publication</h1>
+      <h1 className="font-serif text-3xl text-brown-900 mb-6">Editar Publicação</h1>
       <PublicationForm
         publicationId={pub.id}
         defaultValues={{
@@ -28,6 +28,7 @@ export default async function EditPublicationPage({
           edition: pub.edition ?? '',
           publicationTypeId: pub.publicationTypeId,
         }}
+        defaultAuthors={pub.authors?.map((a) => ({ id: a.id, name: a.name })) ?? []}
       />
     </div>
   )
