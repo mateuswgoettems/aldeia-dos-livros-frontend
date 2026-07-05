@@ -22,7 +22,7 @@ export default async function PublicationDetailPage({
       <div className="flex items-start justify-between mb-6">
         <div>
           <Link href="/operator/catalog" className="text-sm text-terracotta hover:underline mb-2 block">
-            ← Catalog
+            ← Catálogo
           </Link>
           <h1 className="font-serif text-3xl text-brown-900">{pub.title}</h1>
           <div className="flex items-center gap-2 mt-2">
@@ -36,14 +36,14 @@ export default async function PublicationDetailPage({
             className="inline-flex items-center gap-2 border border-brown-200 text-brown-900 px-3 py-2 rounded-lg text-sm hover:bg-cream-dark transition-colors"
           >
             <Edit size={14} />
-            Edit
+            Editar
           </Link>
           <Link
             href={`/operator/catalog/${pub.id}/copies`}
             className="inline-flex items-center gap-2 bg-terracotta text-white px-3 py-2 rounded-lg text-sm hover:bg-terracotta-dark transition-colors"
           >
             <Copy size={14} />
-            Manage Copies
+            Exemplares
           </Link>
         </div>
       </div>
@@ -57,13 +57,13 @@ export default async function PublicationDetailPage({
         )}
         {pub.publisher && (
           <div>
-            <p className="text-xs text-brown-600 uppercase tracking-wide">Publisher</p>
+            <p className="text-xs text-brown-600 uppercase tracking-wide">Editora</p>
             <p className="text-brown-900 mt-1">{pub.publisher}</p>
           </div>
         )}
         {pub.edition && (
           <div>
-            <p className="text-xs text-brown-600 uppercase tracking-wide">Edition</p>
+            <p className="text-xs text-brown-600 uppercase tracking-wide">Edição</p>
             <p className="text-brown-900 mt-1">{pub.edition}</p>
           </div>
         )}
@@ -71,7 +71,7 @@ export default async function PublicationDetailPage({
 
       {pub.authors && pub.authors.length > 0 && (
         <div className="mt-6">
-          <h2 className="font-serif text-lg text-brown-900 mb-3">Authors</h2>
+          <h2 className="font-serif text-lg text-brown-900 mb-3">Autores</h2>
           <ul className="space-y-1">
             {pub.authors.map((a) => (
               <li key={a.id} className="text-brown-900 text-sm">{a.name}</li>
