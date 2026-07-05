@@ -1,10 +1,42 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { LoansDocument } from '@/gql/__generated__/graphql'
+import { gql } from '@apollo/client'
 import { Badge } from '@/components/ui/Badge'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Plus } from 'lucide-react'
+
+// LoansDocument omits copy.code — define inline to include it
+const LoansWithCodeDocument = gql`
+  query LoansWithCode($pagination: PaginationInput, $filter: LoanFilterInput) {
+    loans(pagination: $pagination, filter: $filter) {
+      items {
+        id
+        copyId
+        loanDateTime
+        expectedReturnDate
+        isOverdue
+        user { id fullName }
+        copy { id code publicationId status }
+      }
+      total
+      page
+      totalPages
+    }
+  }
+`
+
+type LoanItem = {
+  id: number
+  copyId: number
+  loanDateTime: unknown
+  expectedReturnDate: unknown
+  isOverdue: boolean
+  user: { id: number; fullName: string } | null
+  copy: { id: number; code: string; publicationId: number; status: string } | null
+}
+
+type LoansData = { loans: { items: LoanItem[]; total: number; page: number; totalPages: number } }
 
 interface SearchParams { page?: string; filter?: string }
 
@@ -22,8 +54,8 @@ export default async function LoansPage({
   // "overdue" is not a server-side filter value — fetch all active loans and
   // filter client-side. Libraries rarely have thousands of overdue loans at once.
   const isOverdueTab = filter === 'overdue'
-  const { data } = await client.query({
-    query: LoansDocument,
+  const { data } = await client.query<LoansData>({
+    query: LoansWithCodeDocument,
     variables: {
       pagination: isOverdueTab ? { page: 1, limit: 200 } : { page, limit: 20 },
       filter: filter === 'active' || isOverdueTab ? { status: 'ACTIVE' } : undefined,
@@ -87,7 +119,7 @@ export default async function LoansPage({
             {items.map((loan) => (
               <tr key={loan.id} className="hover:bg-cream">
                 <td className="px-4 py-3 text-brown-900">{loan.user?.fullName ?? '—'}</td>
-                <td className="px-4 py-3 text-brown-600">#{loan.copyId}</td>
+                <td className="px-4 py-3 font-mono text-brown-600">{loan.copy?.code ?? `#${loan.copyId}`}</td>
                 <td className="px-4 py-3 text-brown-600">
                   {format(new Date(loan.loanDateTime as string), 'dd/MM/yyyy', { locale: ptBR })}
                 </td>
