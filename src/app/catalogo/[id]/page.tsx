@@ -60,14 +60,26 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
           </div>
 
           <div className={`mt-4 rounded-xl p-4 border ${
-            availableCopies > 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+            totalCopies === 0
+              ? 'bg-cream-dark border-brown-200'
+              : availableCopies > 0
+              ? 'bg-green-50 border-green-200'
+              : 'bg-red-50 border-red-200'
           }`}>
-            <div className={`font-semibold font-sans text-sm mb-1 ${availableCopies > 0 ? 'text-green-800' : 'text-red-800'}`}>
-              {availableCopies > 0 ? 'Disponível para empréstimo' : 'Todos os exemplares emprestados'}
+            <div className={`font-semibold font-sans text-sm mb-1 ${
+              totalCopies === 0 ? 'text-brown-600' : availableCopies > 0 ? 'text-green-800' : 'text-red-800'
+            }`}>
+              {totalCopies === 0
+                ? 'Sem exemplares cadastrados'
+                : availableCopies > 0
+                ? 'Disponível para empréstimo'
+                : 'Todos os exemplares emprestados'}
             </div>
-            <div className={`text-xs font-sans ${availableCopies > 0 ? 'text-green-700' : 'text-red-700'}`}>
-              {availableCopies} de {totalCopies} {totalCopies === 1 ? 'exemplar disponível' : 'exemplares disponíveis'}
-            </div>
+            {totalCopies > 0 && (
+              <div className={`text-xs font-sans ${availableCopies > 0 ? 'text-green-700' : 'text-red-700'}`}>
+                {availableCopies} de {totalCopies} {totalCopies === 1 ? 'exemplar disponível' : 'exemplares disponíveis'}
+              </div>
+            )}
           </div>
 
           {availableCopies > 0 && (
