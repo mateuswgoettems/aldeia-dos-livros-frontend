@@ -224,7 +224,7 @@ export function CatalogClient({
                   <div className={`absolute top-3 right-3 text-xs font-sans font-semibold px-2 py-1 rounded-full ${
                     pub.availableCopies > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                   }`}>
-                    {pub.availableCopies > 0 ? `${pub.availableCopies} disp.` : 'Emprestado'}
+                    {pub.availableCopies > 0 ? `${pub.availableCopies} disp.` : pub.totalCopies === 0 ? 'Sem exemplares' : 'Emprestado'}
                   </div>
                 </div>
                 <div className="p-4">
