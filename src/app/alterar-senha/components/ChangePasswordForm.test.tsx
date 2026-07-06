@@ -15,7 +15,7 @@ describe('ChangePasswordForm', () => {
     vi.stubGlobal('location', { ...window.location, assign: assignMock })
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ ok: true }),
+      json: () => Promise.resolve({ ok: true, entityType: 'user' }),
     } as Response)
   })
 
