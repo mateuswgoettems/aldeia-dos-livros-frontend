@@ -1,6 +1,13 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { CatalogClient } from './CatalogClient'
+
+const pushMock = vi.fn()
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: pushMock, refresh: vi.fn() }),
+}))
 
 const publications = [
   {
@@ -22,32 +29,46 @@ const publications = [
     publicationYear: 1977,
     isbn: null,
     coverUrl: null,
-    availableCopies: 1,
+    availableCopies: 0,
     totalCopies: 2,
   },
 ]
 
+const baseProps = {
+  publications,
+  publicationTypes: [{ id: 1, description: 'Livro' }],
+  total: 2,
+  currentPage: 1,
+  totalPages: 1,
+  initialQuery: '',
+  initialIsbn: '',
+  initialTypeId: null,
+}
+
 describe('CatalogClient', () => {
+  beforeEach(() => pushMock.mockClear())
   afterEach(cleanup)
 
-  it('renders every publication by default', () => {
-    render(<CatalogClient publications={publications} />)
+  it('renders every publication received from the server', () => {
+    render(<CatalogClient {...baseProps} />)
 
     expect(screen.getByText('Dom Casmurro')).toBeInTheDocument()
     expect(screen.getByText('A Hora da Estrela')).toBeInTheDocument()
   })
 
-  it('applies the initial query from the home search', () => {
-    render(<CatalogClient publications={publications} initialQuery="dom" />)
+  it('seeds the search input with the initial query from the URL', () => {
+    render(<CatalogClient {...baseProps} initialQuery="dom" />)
 
-    expect(screen.getByText('Dom Casmurro')).toBeInTheDocument()
-    expect(screen.queryByText('A Hora da Estrela')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('dom')
   })
 
-  it('matches authors through the initial query too', () => {
-    render(<CatalogClient publications={publications} initialQuery="clarice" />)
+  it('submitting the search navigates with the q param', async () => {
+    const user = userEvent.setup()
+    render(<CatalogClient {...baseProps} />)
 
-    expect(screen.getByText('A Hora da Estrela')).toBeInTheDocument()
-    expect(screen.queryByText('Dom Casmurro')).not.toBeInTheDocument()
+    await user.type(screen.getByRole('textbox'), 'estrela')
+    await user.keyboard('{Enter}')
+
+    expect(pushMock).toHaveBeenCalledWith('/catalogo?q=estrela')
   })
 })

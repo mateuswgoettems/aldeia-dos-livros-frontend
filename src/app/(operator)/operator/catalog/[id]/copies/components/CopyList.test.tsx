@@ -23,16 +23,16 @@ describe('CopyList', () => {
 
   it('shows AVAILABLE status badge', () => {
     render(<CopyList copies={copies} publicationId={1} />)
-    expect(screen.getByText('AVAILABLE')).toBeInTheDocument()
+    expect(screen.getByText('Disponível')).toBeInTheDocument()
   })
 
   it('shows BORROWED status badge', () => {
     render(<CopyList copies={copies} publicationId={1} />)
-    expect(screen.getByText('BORROWED')).toBeInTheDocument()
+    expect(screen.getByText('Emprestado')).toBeInTheDocument()
   })
 
   it('renders empty state when no copies', () => {
     render(<CopyList copies={[]} publicationId={1} />)
-    expect(screen.getByText('No copies registered yet.')).toBeInTheDocument()
+    expect(screen.getByText('Nenhum exemplar cadastrado.')).toBeInTheDocument()
   })
 })
