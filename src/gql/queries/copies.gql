@@ -8,3 +8,11 @@ query Copies($filter: CopyFilterInput) {
     updatedAt
   }
 }
+
+query AvailableCopies {
+  copies(filter: { status: AVAILABLE }) {
+    id
+    code
+    publicationId
+  }
+}

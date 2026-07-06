@@ -31,3 +31,10 @@ query MyLoans {
     }
   }
 }
+
+query OverdueLoans {
+  overdueLoans {
+    id
+    isOverdue
+  }
+}
