@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+env:
+  APOLLO_GRAPH_REF: ${{ vars.APOLLO_GRAPH_REF || 'aldeia-dos-livros@dev' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable corepack (yarn 4)
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Tests
+        run: yarn test
+
+      - name: Build
+        run: yarn build
+
+  codegen-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable corepack (yarn 4)
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Install Rover
+        run: |
+          curl -sSL https://rover.apollo.dev/nix/latest | sh
+          echo "$HOME/.rover/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch schema from GraphOS and check generated types
+        env:
+          APOLLO_KEY: ${{ secrets.APOLLO_KEY }}
+        run: |
+          if [ -z "$APOLLO_KEY" ]; then
+            echo '::warning::APOLLO_KEY secret not set — skipping codegen drift check.'
+            exit 0
+          fi
+          rover graph fetch "$APOLLO_GRAPH_REF" > /tmp/schema.graphql
+          CODEGEN_SCHEMA=/tmp/schema.graphql yarn codegen
+          git diff --exit-code src/gql/__generated__ || {
+            echo '::error::Generated GraphQL types are stale. Run `yarn codegen` against the current schema and commit the result.'
+            exit 1
+          }
