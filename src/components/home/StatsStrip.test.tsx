@@ -16,10 +16,10 @@ describe('StatsStrip', () => {
     expect(screen.getByText('Leitores Ativos')).toBeInTheDocument()
   })
 
-  it('falls back to placeholders when stats are unavailable', () => {
-    render(<StatsStrip stats={null} />)
+  it('falls back to loading skeletons when stats are unavailable', () => {
+    const { container } = render(<StatsStrip stats={null} />)
 
-    expect(screen.getAllByText('—')).toHaveLength(3)
     expect(screen.getByText('Títulos no Acervo')).toBeInTheDocument()
+    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThanOrEqual(3)
   })
 })

@@ -49,9 +49,9 @@ describe('FeaturedBooks', () => {
     expect(screen.getByText('Emprestado')).toBeInTheDocument()
   })
 
-  it('renders nothing when there are no books', () => {
-    const { container } = render(<FeaturedBooks books={[]} />)
+  it('shows an empty-state message when there are no books', () => {
+    render(<FeaturedBooks books={[]} />)
 
-    expect(container).toBeEmptyDOMElement()
+    expect(screen.getByText('Nenhuma obra disponível no momento.')).toBeInTheDocument()
   })
 })
