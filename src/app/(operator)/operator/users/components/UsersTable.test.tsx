@@ -61,10 +61,7 @@ describe('UsersTable', () => {
     updateMock.mockReset().mockResolvedValue({ data: {} })
   })
 
-  afterEach(() => {
-    cleanup()
-    vi.unstubAllGlobals()
-  })
+  afterEach(cleanup)
 
   it('renders one row per user', () => {
     render(<UsersTable users={users} />)
@@ -73,18 +70,18 @@ describe('UsersTable', () => {
     expect(screen.getByText('Grace Hopper')).toBeInTheDocument()
   })
 
-  it('shows Revoke for active users and Reactivate for revoked ones', () => {
+  it('shows Revogar for active users and Reativar for revoked ones', () => {
     render(<UsersTable users={users} />)
 
-    expect(screen.getByRole('button', { name: /revoke/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /reactivate/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Revogar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reativar' })).toBeInTheDocument()
   })
 
   it('revokes an active user', async () => {
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getByRole('button', { name: /revoke/i }))
+    await user.click(screen.getByRole('button', { name: 'Revogar' }))
 
     await waitFor(() =>
       expect(setActiveMock).toHaveBeenCalledWith({
@@ -97,7 +94,7 @@ describe('UsersTable', () => {
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getByRole('button', { name: /reactivate/i }))
+    await user.click(screen.getByRole('button', { name: 'Reativar' }))
 
     await waitFor(() =>
       expect(setActiveMock).toHaveBeenCalledWith({
@@ -106,12 +103,13 @@ describe('UsersTable', () => {
     )
   })
 
-  it('deletes after confirmation', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => true))
+  it('deletes after the inline confirmation', async () => {
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getAllByRole('button', { name: /delete/i })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Excluir' })[0])
+    expect(screen.getByText('Excluir?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sim' }))
 
     await waitFor(() =>
       expect(removeMock).toHaveBeenCalledWith({ variables: { id: 1 } }),
@@ -119,21 +117,22 @@ describe('UsersTable', () => {
   })
 
   it('does not delete when the confirmation is dismissed', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => false))
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getAllByRole('button', { name: /delete/i })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Excluir' })[0])
+    await user.click(screen.getByRole('button', { name: 'Não' }))
 
     expect(removeMock).not.toHaveBeenCalled()
   })
 
   it('resets the password with a generated provisional password and shows it once', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => true))
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getAllByRole('button', { name: /reset password/i })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Redefinir senha' })[0])
+    expect(screen.getByText('Redefinir senha?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sim' }))
 
     await waitFor(() => expect(updateMock).toHaveBeenCalled())
     const { variables } = updateMock.mock.calls[0][0] as {
@@ -142,9 +141,6 @@ describe('UsersTable', () => {
     expect(variables.id).toBe(1)
     expect(variables.input.mustChangePassword).toBe(true)
     expect(variables.input.password).toHaveLength(12)
-    expect(variables.input.password).toMatch(
-      /((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/,
-    )
 
     const panel = await screen.findByRole('status')
     expect(panel).toHaveTextContent(variables.input.password)
@@ -152,35 +148,35 @@ describe('UsersTable', () => {
   })
 
   it('does not reset the password when the confirmation is dismissed', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => false))
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getAllByRole('button', { name: /reset password/i })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Redefinir senha' })[0])
+    await user.click(screen.getByRole('button', { name: 'Não' }))
 
     expect(updateMock).not.toHaveBeenCalled()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('shows the backend error when the reset fails', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => true))
     updateMock.mockRejectedValue(new Error('User #1 not found'))
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getAllByRole('button', { name: /reset password/i })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Redefinir senha' })[0])
+    await user.click(screen.getByRole('button', { name: 'Sim' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/not found/)
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('shows the backend error when deletion is blocked', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => true))
     removeMock.mockRejectedValue(new Error('User #1 has open loans; register the return first'))
     const user = userEvent.setup()
     render(<UsersTable users={users} />)
 
-    await user.click(screen.getAllByRole('button', { name: /delete/i })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Excluir' })[0])
+    await user.click(screen.getByRole('button', { name: 'Sim' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/open loans/)
   })

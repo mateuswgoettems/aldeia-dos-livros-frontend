@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { BookOpen, User, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 
 const navLinks = [
@@ -32,9 +32,13 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [entityType, setEntityType] = useState<string | null>(getEntityType)
 
-  useEffect(() => {
+  // Re-read the auth cookie when the route changes, adjusting state during
+  // render (the React-endorsed alternative to setState inside an effect).
+  const [lastPathname, setLastPathname] = useState(pathname)
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname)
     setEntityType(getEntityType())
-  }, [pathname])
+  }
 
   const isLoggedIn = entityType !== null
   const visibleNavLinks = navLinks.filter(

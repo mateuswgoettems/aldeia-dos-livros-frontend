@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, Contact, FileText, LogOut, Users, Menu, X } from 'lucide-react'
 import { clsx } from 'clsx'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 const NAV_ITEMS = [
   { href: '/operator/catalog', label: 'Catálogo', icon: BookOpen },
@@ -23,9 +23,13 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  useEffect(() => {
+  // Close the mobile sidebar on navigation, adjusting state during render
+  // (the React-endorsed alternative to setState inside an effect).
+  const [lastPathname, setLastPathname] = useState(pathname)
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname)
     setSidebarOpen(false)
-  }, [pathname])
+  }
 
   const sidebar = (
     <aside className="w-56 bg-brown-900 flex flex-col h-full">
