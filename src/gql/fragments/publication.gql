@@ -1,4 +1,4 @@
-fragment PublicationFields on Publication {
+fragment PublicationFields on PublicationObject {
   id
   title
   publicationYear
