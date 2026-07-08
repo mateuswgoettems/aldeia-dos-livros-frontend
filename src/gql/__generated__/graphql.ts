@@ -50,7 +50,7 @@ export type CreateOperatorInput = {
 };
 
 export type CreatePublicationInput = {
-  authors: Array<AuthorPublicationInput>;
+  authors?: Array<AuthorPublicationInput> | null | undefined;
   edition?: string | null | undefined;
   isbn?: string | null | undefined;
   publicationTypeId: number;
@@ -66,6 +66,7 @@ export type CreatePublicationTypeInput = {
 export type CreateReturnInput = {
   loanId: number;
   operatorId: number;
+  returnDate?: string | null | undefined;
 };
 
 export type CreateUserInput = {
@@ -109,6 +110,7 @@ export type PaginationInput = {
 
 export type PublicationFilterInput = {
   isbn?: string | null | undefined;
+  /** When true, only return publications that have at least one available (non-deleted, AVAILABLE) copy. */
   onlyWithAvailableCopy?: boolean | null | undefined;
   publicationTypeId?: number | null | undefined;
   title?: string | null | undefined;
