@@ -66,7 +66,6 @@ export type CreatePublicationTypeInput = {
 export type CreateReturnInput = {
   loanId: number;
   operatorId: number;
-  returnDate: string;
 };
 
 export type CreateUserInput = {
