@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
@@ -21,21 +22,26 @@ export function LoanForm({ operatorId }: { operatorId: number }) {
     refetchQueries: [{ query: LoansDocument }],
   })
 
-  const { data: copiesData } = useQuery(CopiesDocument, {
-    variables: { filter: { status: 'AVAILABLE' } },
+  const [bookSearch, setBookSearch] = useState('')
+  const [selectedPublicationId, setSelectedPublicationId] = useState<number | null>(null)
+  const [showBookDropdown, setShowBookDropdown] = useState(false)
+
+  const { data: pubsData, loading: pubsLoading } = useQuery(PublicationsDocument, {
+    variables: { filter: { title: bookSearch, onlyWithAvailableCopy: true } },
+    skip: bookSearch.trim().length < 2,
   })
-  const { data: pubsData } = useQuery(PublicationsDocument, {
-    variables: { pagination: { page: 1, limit: 500 } },
+  const { data: copiesData } = useQuery(CopiesDocument, {
+    variables: { filter: { publicationId: selectedPublicationId ?? 0, status: 'AVAILABLE' } },
+    skip: selectedPublicationId === null,
   })
   const { data: usersData } = useQuery(UsersPageDocument, {
     variables: { pagination: { page: 1, limit: 500 } },
   })
 
-  const pubTitleById = Object.fromEntries(
-    (pubsData?.publications.items ?? []).map((p) => [p.id, p.title]),
-  )
+  const matches = pubsData?.publications.items ?? []
+  const availableCopies = copiesData?.copies ?? []
 
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<LoanFormValues>({
+  const { register, handleSubmit, setValue, setError, formState: { errors, isSubmitting } } = useForm<LoanFormValues>({
     resolver: zodResolver(loanSchema),
     defaultValues: { operatorId },
   })
@@ -61,19 +67,52 @@ export function LoanForm({ operatorId }: { operatorId: number }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 max-w-lg">
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium text-brown-900">Exemplar disponível</label>
-        <select
-          className="border border-brown-200 rounded-lg px-3 py-2 text-sm text-brown-900 bg-white focus:outline-none focus:border-terracotta transition-colors"
-          {...register('copyId', { valueAsNumber: true })}
-        >
-          <option value="">Selecione um exemplar…</option>
-          {(copiesData?.copies ?? []).map((copy) => (
-            <option key={copy.id} value={copy.id}>
-              {copy.code}
-              {pubTitleById[copy.publicationId] ? ` — ${pubTitleById[copy.publicationId]}` : ''}
-            </option>
-          ))}
-        </select>
+        <label className="text-sm font-medium text-brown-900">Livro</label>
+        <input
+          type="text"
+          placeholder="Buscar livro por título..."
+          value={bookSearch}
+          onChange={(e) => {
+            setBookSearch(e.target.value)
+            setShowBookDropdown(true)
+            setSelectedPublicationId(null)
+            setValue('copyId', undefined as never)
+          }}
+          onFocus={() => setShowBookDropdown(true)}
+          className="w-full rounded-lg border border-brown-200 px-3 py-2 text-sm text-brown-900 focus:outline-none focus:border-terracotta"
+        />
+        {showBookDropdown && bookSearch.trim().length >= 2 && selectedPublicationId === null && (
+          <div className="border border-brown-200 rounded-lg shadow-md max-h-48 overflow-y-auto">
+            {matches.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  setSelectedPublicationId(p.id)
+                  setShowBookDropdown(false)
+                }}
+                className="w-full text-left px-3 py-2 text-sm hover:bg-cream"
+              >
+                {p.title}
+              </button>
+            ))}
+            {!pubsLoading && matches.length === 0 && (
+              <p className="px-3 py-2 text-sm text-brown-400">Nenhum livro encontrado</p>
+            )}
+          </div>
+        )}
+
+        {selectedPublicationId !== null && (
+          <select
+            className="border border-brown-200 rounded-lg px-3 py-2 text-sm text-brown-900 bg-white focus:outline-none focus:border-terracotta transition-colors"
+            {...register('copyId', { valueAsNumber: true })}
+          >
+            <option value="">Selecione um exemplar…</option>
+            {availableCopies.map((copy) => (
+              <option key={copy.id} value={copy.id}>{copy.code}</option>
+            ))}
+          </select>
+        )}
         {errors.copyId && <p className="text-xs text-red-500">{errors.copyId.message}</p>}
       </div>
 

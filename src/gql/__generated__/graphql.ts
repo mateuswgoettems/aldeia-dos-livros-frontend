@@ -50,7 +50,7 @@ export type CreateOperatorInput = {
 };
 
 export type CreatePublicationInput = {
-  authors?: Array<AuthorPublicationInput> | null | undefined;
+  authors: Array<AuthorPublicationInput>;
   edition?: string | null | undefined;
   isbn?: string | null | undefined;
   publicationTypeId: number;
@@ -110,6 +110,7 @@ export type PaginationInput = {
 
 export type PublicationFilterInput = {
   isbn?: string | null | undefined;
+  onlyWithAvailableCopy?: boolean | null | undefined;
   publicationTypeId?: number | null | undefined;
   title?: string | null | undefined;
 };
