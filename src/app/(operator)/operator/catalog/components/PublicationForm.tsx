@@ -186,6 +186,10 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors }
   const removeAuthor = (id: number) => setSelectedAuthors((prev) => prev.filter((a) => a.id !== id))
 
   const onSubmit = async (values: PublicationFormValues) => {
+    if (selectedAuthors.length === 0) {
+      setError('root', { message: 'Selecione pelo menos um autor.' })
+      return
+    }
     try {
       const authors = selectedAuthors.map((a) => ({ authorId: a.id, role: 'MAIN_AUTHOR' as const }))
       if (isEditing) {
