@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BookOpen, ArrowRight, Search, Heart, Calendar } from 'lucide-react'
+import { BookOpen, ArrowRight, Search, Heart } from 'lucide-react'
 import { getApolloClient } from '@/lib/apollo/client'
 import {
   PublicationsDocument,
@@ -169,7 +169,7 @@ export default async function HomePage() {
             <h2 className="font-serif text-3xl text-cream mb-2">O que oferecemos</h2>
             <p className="text-brown-400 font-sans">Serviços pensados para a sua experiência</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               {
                 icon: BookOpen,
@@ -180,11 +180,6 @@ export default async function HomePage() {
                 icon: Heart,
                 title: 'Clube de Leitura',
                 desc: 'Participe dos nossos grupos de leitura mensais e compartilhe reflexões com outros leitores.',
-              },
-              {
-                icon: Calendar,
-                title: 'Eventos Culturais',
-                desc: 'Bate-papos com autores, contação de histórias e oficinas literárias ao longo do ano.',
               },
             ].map((service, i) => (
               <div key={i} className="bg-brown-800 rounded-2xl p-6 border border-brown-700">
