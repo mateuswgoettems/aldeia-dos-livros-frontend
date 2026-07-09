@@ -1,7 +1,16 @@
+'use client'
+
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { BookOpen, MapPin, Phone, Mail, Clock } from 'lucide-react'
 
 export default function Footer() {
+  const pathname = usePathname()
+
+  if (pathname?.startsWith('/operator')) {
+    return null
+  }
+
   return (
     <footer className="bg-brown-900 text-brown-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
