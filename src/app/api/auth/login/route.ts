@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { describeAuthError } from '@/lib/auth/error-messages'
 
 const GRAPHQL_URL =
   process.env.GRAPHQL_INTERNAL_URL ??
@@ -47,9 +48,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (json.errors || !json.data?.login) {
-    const code = json.errors?.[0]?.extensions?.code
-    const message = json.errors?.[0]?.message ?? 'Invalid credentials'
-    const status = code === 'UNAUTHENTICATED' ? 401 : 400
+    const { status, message } = describeAuthError('login', json.errors)
     return NextResponse.json({ error: message }, { status })
   }
 
