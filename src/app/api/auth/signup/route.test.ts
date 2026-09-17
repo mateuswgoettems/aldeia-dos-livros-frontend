@@ -62,18 +62,23 @@ describe('POST /api/auth/signup', () => {
     expect(payload.variables.input).toEqual(signupBody)
   })
 
-  it('propagates GraphQL errors as HTTP errors', async () => {
+  it('turns GraphQL errors into HTTP errors with a pt-BR message', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       json: () =>
         Promise.resolve({
-          errors: [{ message: 'Email, CPF or username already in use' }],
+          errors: [
+            {
+              message: 'Email, CPF or username already in use',
+              extensions: { code: 'CONFLICT' },
+            },
+          ],
         }),
     } as Response)
 
     const res = await POST(makeRequest())
     const body = (await res.json()) as { error: string }
 
-    expect(res.status).toBe(400)
-    expect(body.error).toMatch(/already in use/)
+    expect(res.status).toBe(409)
+    expect(body.error).toBe('Email, CPF ou nome de usuário já cadastrado.')
   })
 })
