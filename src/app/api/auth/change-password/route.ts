@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { describeAuthError } from '@/lib/auth/error-messages'
 
 const GRAPHQL_URL =
   process.env.GRAPHQL_INTERNAL_URL ??
@@ -21,7 +22,10 @@ const CHANGE_PASSWORD_MUTATION = `
 export async function POST(req: NextRequest) {
   const token = req.cookies.get('access_token')?.value
   if (!token) {
-    return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+    return NextResponse.json(
+      { error: 'Sua sessão expirou. Entre novamente.' },
+      { status: 401 },
+    )
   }
 
   const { currentPassword, newPassword } = (await req.json()) as {
@@ -55,9 +59,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (json.errors || !json.data?.changePassword) {
-    const code = json.errors?.[0]?.extensions?.code
-    const message = json.errors?.[0]?.message ?? 'Password change failed'
-    const status = code === 'UNAUTHENTICATED' ? 401 : 400
+    const { status, message } = describeAuthError('changePassword', json.errors)
     return NextResponse.json({ error: message }, { status })
   }
 

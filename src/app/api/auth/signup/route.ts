@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { describeAuthError } from '@/lib/auth/error-messages'
 
 const GRAPHQL_URL =
   process.env.GRAPHQL_INTERNAL_URL ??
@@ -54,8 +55,8 @@ export async function POST(req: NextRequest) {
   }
 
   if (json.errors || !json.data?.signUp) {
-    const message = json.errors?.[0]?.message ?? 'Signup failed'
-    return NextResponse.json({ error: message }, { status: 400 })
+    const { status, message } = describeAuthError('signup', json.errors)
+    return NextResponse.json({ error: message }, { status })
   }
 
   const { accessToken, refreshToken, entityType } = json.data.signUp
