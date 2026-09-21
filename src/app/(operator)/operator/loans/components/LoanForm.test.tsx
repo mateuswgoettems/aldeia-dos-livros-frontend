@@ -55,7 +55,7 @@ const mocks = [
 it('finds a book by title and lets the operator pick a copy', async () => {
   render(
     <MockedProvider mocks={mocks}>
-      <LoanForm operatorId={1} />
+      <LoanForm />
     </MockedProvider>,
   )
 
@@ -72,7 +72,7 @@ it('shows an error message when no book matches the search', async () => {
   }]
   render(
     <MockedProvider mocks={emptyMocks}>
-      <LoanForm operatorId={1} />
+      <LoanForm />
     </MockedProvider>,
   )
   fireEvent.change(screen.getByPlaceholderText(/buscar livro/i), { target: { value: 'zzz' } })
