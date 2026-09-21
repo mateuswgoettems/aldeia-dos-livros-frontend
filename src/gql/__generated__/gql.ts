@@ -32,11 +32,11 @@ type Documents = {
     "mutation CreateReturn($input: CreateReturnInput!) {\n  createReturn(input: $input) {\n    id\n    returnDate\n    loanId\n  }\n}": typeof types.CreateReturnDocument,
     "mutation CreateUser($input: CreateUserInput!) {\n  createUser(input: $input) {\n    id\n    fullName\n    email\n  }\n}\n\nmutation SetUserActive($id: Int!, $active: Boolean!) {\n  setUserActive(id: $id, active: $active) {\n    id\n    active\n  }\n}\n\nmutation RemoveUser($id: Int!) {\n  removeUser(id: $id)\n}\n\nmutation UpdateUser($id: Int!, $input: UpdateUserInput!) {\n  updateUser(id: $id, input: $input) {\n    id\n  }\n}": typeof types.CreateUserDocument,
     "query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {\n  publications(pagination: $pagination, filter: $filter) {\n    items {\n      ...PublicationFields\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery Publication($id: Int!) {\n  publication(id: $id) {\n    ...PublicationFields\n  }\n}": typeof types.PublicationsDocument,
-    "query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}\n\nquery AvailableCopies {\n  copies(filter: {status: AVAILABLE}) {\n    id\n    code\n    publicationId\n  }\n}": typeof types.CopiesDocument,
+    "query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}": typeof types.CopiesDocument,
     "query Loans($pagination: PaginationInput, $filter: LoanFilterInput) {\n  loans(pagination: $pagination, filter: $filter) {\n    items {\n      ...LoanFields\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery Loan($id: Int!) {\n  loan(id: $id) {\n    ...LoanFields\n  }\n}\n\nquery MyLoans {\n  myLoans {\n    id\n    loanDateTime\n    expectedReturnDate\n    returnDate\n    isOverdue\n    copy {\n      id\n      publication {\n        id\n        title\n      }\n    }\n  }\n}\n\nquery OverdueLoans {\n  overdueLoans {\n    id\n    isOverdue\n  }\n}": typeof types.LoansDocument,
     "query Operators {\n  operators {\n    id\n    email\n    username\n    fullName\n    createdAt\n    updatedAt\n  }\n}\n\nquery Operator($id: Int!) {\n  operator(id: $id) {\n    id\n    email\n    username\n    fullName\n    createdAt\n    updatedAt\n  }\n}": typeof types.OperatorsDocument,
     "query PublicationTypes {\n  publicationTypes {\n    id\n    description\n  }\n}": typeof types.PublicationTypesDocument,
-    "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    activeReaders\n  }\n}": typeof types.LibraryStatsDocument,
+    "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    availableCopies\n    activeReaders\n  }\n}": typeof types.LibraryStatsDocument,
     "query Me {\n  me {\n    id\n    fullName\n    email\n    cpf\n    matricula\n    username\n    role\n    phone\n    createdAt\n  }\n}\n\nquery UsersPage($pagination: PaginationInput) {\n  users(pagination: $pagination) {\n    items {\n      id\n      cpf\n      matricula\n      fullName\n      username\n      email\n      role\n      active\n      createdAt\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery User($id: Int!) {\n  user(id: $id) {\n    id\n    cpf\n    matricula\n    fullName\n    username\n    email\n    role\n    active\n    phone\n  }\n}": typeof types.MeDocument,
 };
 const documents: Documents = {
@@ -58,11 +58,11 @@ const documents: Documents = {
     "mutation CreateReturn($input: CreateReturnInput!) {\n  createReturn(input: $input) {\n    id\n    returnDate\n    loanId\n  }\n}": types.CreateReturnDocument,
     "mutation CreateUser($input: CreateUserInput!) {\n  createUser(input: $input) {\n    id\n    fullName\n    email\n  }\n}\n\nmutation SetUserActive($id: Int!, $active: Boolean!) {\n  setUserActive(id: $id, active: $active) {\n    id\n    active\n  }\n}\n\nmutation RemoveUser($id: Int!) {\n  removeUser(id: $id)\n}\n\nmutation UpdateUser($id: Int!, $input: UpdateUserInput!) {\n  updateUser(id: $id, input: $input) {\n    id\n  }\n}": types.CreateUserDocument,
     "query Publications($pagination: PaginationInput, $filter: PublicationFilterInput) {\n  publications(pagination: $pagination, filter: $filter) {\n    items {\n      ...PublicationFields\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery Publication($id: Int!) {\n  publication(id: $id) {\n    ...PublicationFields\n  }\n}": types.PublicationsDocument,
-    "query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}\n\nquery AvailableCopies {\n  copies(filter: {status: AVAILABLE}) {\n    id\n    code\n    publicationId\n  }\n}": types.CopiesDocument,
+    "query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}": types.CopiesDocument,
     "query Loans($pagination: PaginationInput, $filter: LoanFilterInput) {\n  loans(pagination: $pagination, filter: $filter) {\n    items {\n      ...LoanFields\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery Loan($id: Int!) {\n  loan(id: $id) {\n    ...LoanFields\n  }\n}\n\nquery MyLoans {\n  myLoans {\n    id\n    loanDateTime\n    expectedReturnDate\n    returnDate\n    isOverdue\n    copy {\n      id\n      publication {\n        id\n        title\n      }\n    }\n  }\n}\n\nquery OverdueLoans {\n  overdueLoans {\n    id\n    isOverdue\n  }\n}": types.LoansDocument,
     "query Operators {\n  operators {\n    id\n    email\n    username\n    fullName\n    createdAt\n    updatedAt\n  }\n}\n\nquery Operator($id: Int!) {\n  operator(id: $id) {\n    id\n    email\n    username\n    fullName\n    createdAt\n    updatedAt\n  }\n}": types.OperatorsDocument,
     "query PublicationTypes {\n  publicationTypes {\n    id\n    description\n  }\n}": types.PublicationTypesDocument,
-    "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    activeReaders\n  }\n}": types.LibraryStatsDocument,
+    "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    availableCopies\n    activeReaders\n  }\n}": types.LibraryStatsDocument,
     "query Me {\n  me {\n    id\n    fullName\n    email\n    cpf\n    matricula\n    username\n    role\n    phone\n    createdAt\n  }\n}\n\nquery UsersPage($pagination: PaginationInput) {\n  users(pagination: $pagination) {\n    items {\n      id\n      cpf\n      matricula\n      fullName\n      username\n      email\n      role\n      active\n      createdAt\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery User($id: Int!) {\n  user(id: $id) {\n    id\n    cpf\n    matricula\n    fullName\n    username\n    email\n    role\n    active\n    phone\n  }\n}": types.MeDocument,
 };
 
@@ -155,7 +155,7 @@ export function graphql(source: "query Publications($pagination: PaginationInput
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}\n\nquery AvailableCopies {\n  copies(filter: {status: AVAILABLE}) {\n    id\n    code\n    publicationId\n  }\n}"): (typeof documents)["query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}\n\nquery AvailableCopies {\n  copies(filter: {status: AVAILABLE}) {\n    id\n    code\n    publicationId\n  }\n}"];
+export function graphql(source: "query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}"): (typeof documents)["query Copies($filter: CopyFilterInput) {\n  copies(filter: $filter) {\n    id\n    code\n    status\n    publicationId\n    createdAt\n    updatedAt\n  }\n}"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -171,7 +171,7 @@ export function graphql(source: "query PublicationTypes {\n  publicationTypes {\
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    activeReaders\n  }\n}"): (typeof documents)["query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    activeReaders\n  }\n}"];
+export function graphql(source: "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    availableCopies\n    activeReaders\n  }\n}"): (typeof documents)["query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    availableCopies\n    activeReaders\n  }\n}"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

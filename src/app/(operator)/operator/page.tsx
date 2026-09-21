@@ -1,15 +1,15 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { PublicationsDocument, LoansDocument, CopiesDocument, OverdueLoansDocument } from '@/gql/__generated__/graphql'
+import { PublicationsDocument, LoansDocument, LibraryStatsDocument, OverdueLoansDocument } from '@/gql/__generated__/graphql'
 import { BookOpen, FileText, AlertTriangle, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
 
 export default async function OperatorDashboard() {
   const client = await getApolloClient()
 
-  const [publicationsRes, loansRes, copiesRes, overdueRes] = await Promise.allSettled([
+  const [publicationsRes, loansRes, statsRes, overdueRes] = await Promise.allSettled([
     client.query({ query: PublicationsDocument }),
     client.query({ query: LoansDocument, variables: { filter: { status: 'ACTIVE' } } }),
-    client.query({ query: CopiesDocument }),
+    client.query({ query: LibraryStatsDocument }),
     client.query({ query: OverdueLoansDocument }),
   ])
 
@@ -19,8 +19,9 @@ export default async function OperatorDashboard() {
   const activeLoans = loansRes.status === 'fulfilled'
     ? (loansRes.value.data?.loans?.total ?? 0)
     : 0
-  const availableCopies = copiesRes.status === 'fulfilled'
-    ? (copiesRes.value.data?.copies?.filter((c: { status: string }) => c.status === 'AVAILABLE').length ?? 0)
+  // Counted by the API: this used to read every copy row and filter here.
+  const availableCopies = statsRes.status === 'fulfilled'
+    ? (statsRes.value.data?.libraryStats?.availableCopies ?? 0)
     : 0
   const overdueLoans = overdueRes.status === 'fulfilled'
     ? (overdueRes.value.data?.overdueLoans?.length ?? 0)
