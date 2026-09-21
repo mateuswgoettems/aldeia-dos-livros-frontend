@@ -38,7 +38,7 @@ export type CreateCopyInput = {
 export type CreateLoanInput = {
   copyId: number;
   expectedReturnDate: string;
-  operatorId: number;
+  operatorId?: number | null | undefined;
   userId: number;
 };
 
@@ -65,7 +65,7 @@ export type CreatePublicationTypeInput = {
 
 export type CreateReturnInput = {
   loanId: number;
-  operatorId: number;
+  operatorId?: number | null | undefined;
   returnDate?: string | null | undefined;
 };
 
