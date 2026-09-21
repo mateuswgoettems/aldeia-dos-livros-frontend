@@ -36,7 +36,26 @@ type LoanItem = {
   copy: { id: number; code: string; publicationId: number; status: string } | null
 }
 
+// The server knows which loans are overdue; asking it beats reading a page of
+// active loans and filtering here, which missed the oldest ones — exactly the
+// overdue ones — as soon as there were more active loans than fit in a page.
+const OverdueLoansWithCodeDocument = gql`
+  query OverdueLoansWithCode {
+    overdueLoans {
+      id
+      copyId
+      loanDateTime
+      expectedReturnDate
+      isOverdue
+      user { id fullName }
+      copy { id code publicationId status }
+    }
+  }
+`
+
 type LoansData = { loans: { items: LoanItem[]; total: number; page: number; totalPages: number } }
+
+type OverdueLoansData = { overdueLoans: LoanItem[] }
 
 interface SearchParams { page?: string; filter?: string }
 
@@ -51,21 +70,31 @@ export default async function LoansPage({
 
   const client = await getApolloClient()
 
-  // "overdue" is not a server-side filter value — fetch all active loans and
-  // filter client-side. Libraries rarely have thousands of overdue loans at once.
   const isOverdueTab = filter === 'overdue'
-  const { data } = await client.query<LoansData>({
-    query: LoansWithCodeDocument,
-    variables: {
-      pagination: isOverdueTab ? { page: 1, limit: 200 } : { page, limit: 20 },
-      filter: filter === 'active' || isOverdueTab ? { status: 'ACTIVE' } : undefined,
-    },
-  })
 
-  const allItems = data.loans.items
-  const items = isOverdueTab ? allItems.filter((l) => l.isOverdue) : allItems
-  const total = isOverdueTab ? items.length : data.loans.total
-  const totalPages = isOverdueTab ? 1 : data.loans.totalPages
+  let items: LoanItem[]
+  let total: number
+  let totalPages: number
+
+  if (isOverdueTab) {
+    const { data } = await client.query<OverdueLoansData>({
+      query: OverdueLoansWithCodeDocument,
+    })
+    items = data.overdueLoans
+    total = items.length
+    totalPages = 1
+  } else {
+    const { data } = await client.query<LoansData>({
+      query: LoansWithCodeDocument,
+      variables: {
+        pagination: { page, limit: 20 },
+        filter: filter === 'active' ? { status: 'ACTIVE' } : undefined,
+      },
+    })
+    items = data.loans.items
+    total = data.loans.total
+    totalPages = data.loans.totalPages
+  }
 
   return (
     <div className="p-8">
