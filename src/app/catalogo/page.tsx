@@ -1,5 +1,5 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { PublicationsDocument, CopiesDocument, PublicationTypesDocument } from '@/gql/__generated__/graphql'
+import { PublicationsDocument, PublicationTypesDocument } from '@/gql/__generated__/graphql'
 import { CatalogClient } from './components/CatalogClient'
 
 const PAGE_SIZE = 20
@@ -15,7 +15,7 @@ export default async function CatalogPage({
 
   const client = await getApolloClient()
 
-  const [publicationsRes, copiesRes, typesRes] = await Promise.allSettled([
+  const [publicationsRes, typesRes] = await Promise.allSettled([
     client.query({
       query: PublicationsDocument,
       variables: {
@@ -27,7 +27,6 @@ export default async function CatalogPage({
         },
       },
     }),
-    client.query({ query: CopiesDocument }),
     client.query({ query: PublicationTypesDocument }),
   ])
 
@@ -37,23 +36,14 @@ export default async function CatalogPage({
 
   const { items: publications, total, totalPages } = publicationsRes.value.data.publications
 
-  const copies = copiesRes.status === 'fulfilled' ? (copiesRes.value.data?.copies ?? []) : []
   const publicationTypes = typesRes.status === 'fulfilled' ? (typesRes.value.data?.publicationTypes ?? []) : []
 
-  const copyCountByPublication = copies.reduce<Record<number, { total: number; available: number }>>(
-    (acc, copy) => {
-      if (!acc[copy.publicationId]) acc[copy.publicationId] = { total: 0, available: 0 }
-      acc[copy.publicationId].total++
-      if (copy.status === 'AVAILABLE') acc[copy.publicationId].available++
-      return acc
-    },
-    {},
-  )
-
+  // The API counts the copies of each book; this page used to read the whole
+  // copies table and add them up here.
   const publicationsWithAvailability = publications.map((pub) => ({
     ...pub,
-    availableCopies: copyCountByPublication[pub.id]?.available ?? 0,
-    totalCopies: copyCountByPublication[pub.id]?.total ?? 0,
+    availableCopies: pub.availableCopies ?? 0,
+    totalCopies: pub.totalCopies ?? 0,
   }))
 
   return (
