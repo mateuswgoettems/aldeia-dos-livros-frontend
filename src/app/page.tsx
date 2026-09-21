@@ -3,7 +3,6 @@ import { BookOpen, ArrowRight, Search, Heart } from 'lucide-react'
 import { getApolloClient } from '@/lib/apollo/client'
 import {
   PublicationsDocument,
-  CopiesDocument,
   LibraryStatsDocument,
 } from '@/gql/__generated__/graphql'
 import { FeaturedBooks, type FeaturedBook } from '@/components/home/FeaturedBooks'
@@ -14,12 +13,11 @@ async function fetchHomeData(): Promise<{
   stats: LibraryStats | null
 }> {
   const client = await getApolloClient()
-  const [publicationsRes, copiesRes, statsRes] = await Promise.allSettled([
+  const [publicationsRes, statsRes] = await Promise.allSettled([
     client.query({
       query: PublicationsDocument,
       variables: { pagination: { page: 1, limit: 4 } },
     }),
-    client.query({ query: CopiesDocument }),
     client.query({ query: LibraryStatsDocument }),
   ])
 
@@ -38,12 +36,6 @@ async function fetchHomeData(): Promise<{
     return { featuredBooks: [], stats }
   }
 
-  const copies =
-    copiesRes.status === 'fulfilled' ? (copiesRes.value.data?.copies ?? []) : []
-  const availableByPublication = new Set(
-    copies.filter((c) => c.status === 'AVAILABLE').map((c) => c.publicationId),
-  )
-
   const featuredBooks = (publicationsRes.value.data?.publications?.items ?? []).map(
     (pub) => ({
       id: pub.id,
@@ -51,7 +43,7 @@ async function fetchHomeData(): Promise<{
       author: pub.authors?.[0]?.name ?? null,
       year: pub.publicationYear,
       coverUrl: pub.coverUrl ?? null,
-      available: availableByPublication.has(pub.id),
+      available: (pub.availableCopies ?? 0) > 0,
     }),
   )
 
