@@ -85,7 +85,7 @@ export default async function LoanDetailPage({
         ) : (
           <>
             <h2 className="font-serif text-xl text-brown-900 mb-4">Registrar Devolução</h2>
-            <ReturnForm loanId={loan.id} operatorId={session.sub} />
+            <ReturnForm loanId={loan.id} />
           </>
         )}
       </div>
