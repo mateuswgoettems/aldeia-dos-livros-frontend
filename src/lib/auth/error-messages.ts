@@ -8,6 +8,7 @@ type GraphQLErrorLike = { extensions?: { code?: string } }
 
 const STATUS_BY_CODE: Partial<Record<string, number>> = {
   UNAUTHENTICATED: 401,
+  FORBIDDEN: 403,
   CONFLICT: 409,
   TOO_MANY_REQUESTS: 429,
 }
@@ -30,8 +31,13 @@ const OPERATION_MESSAGES: Record<
     byCode: { CONFLICT: 'Email, CPF ou nome de usuário já cadastrado.' },
   },
   changePassword: {
+    // The API answers FORBIDDEN when the session is fine and only the typed
+    // password is wrong, and UNAUTHENTICATED when the session itself is gone.
     fallback: 'Não foi possível alterar a senha. Tente novamente.',
-    byCode: { UNAUTHENTICATED: 'Senha atual incorreta.' },
+    byCode: {
+      FORBIDDEN: 'Senha atual incorreta.',
+      UNAUTHENTICATED: 'Sua sessão expirou. Entre novamente.',
+    },
   },
 }
 
