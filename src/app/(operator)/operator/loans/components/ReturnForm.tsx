@@ -10,22 +10,21 @@ import { CreateReturnDocument } from '@/gql/__generated__/graphql'
 
 interface ReturnFormProps {
   loanId: number
-  operatorId: number
 }
 
-export function ReturnForm({ loanId, operatorId }: ReturnFormProps) {
+export function ReturnForm({ loanId }: ReturnFormProps) {
   const router = useRouter()
   const [createReturn] = useMutation(CreateReturnDocument)
 
   const { handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<ReturnFormValues>({
     resolver: zodResolver(returnSchema),
-    defaultValues: { loanId, operatorId },
+    defaultValues: { loanId },
   })
 
   const onSubmit = async (values: ReturnFormValues) => {
     try {
       await createReturn({
-        variables: { input: { loanId: values.loanId, operatorId: values.operatorId } },
+        variables: { input: { loanId: values.loanId } },
       })
       router.push('/operator/loans')
       router.refresh()
