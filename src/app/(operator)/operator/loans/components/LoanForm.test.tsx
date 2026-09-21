@@ -47,7 +47,7 @@ const mocks = [
     },
   },
   {
-    request: { query: UsersPageDocument, variables: { pagination: { page: 1, limit: 500 } } },
+    request: { query: UsersPageDocument, variables: { pagination: { page: 1, limit: 100 } } },
     result: { data: { users: { __typename: 'UsersPage', items: [] } } },
   },
 ]
