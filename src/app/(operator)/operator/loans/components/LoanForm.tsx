@@ -35,7 +35,8 @@ export function LoanForm() {
     skip: selectedPublicationId === null,
   })
   const { data: usersData } = useQuery(UsersPageDocument, {
-    variables: { pagination: { page: 1, limit: 500 } },
+    // 100 is the server's ceiling on page size; a larger value is refused.
+    variables: { pagination: { page: 1, limit: 100 } },
   })
 
   const matches = pubsData?.publications.items ?? []
