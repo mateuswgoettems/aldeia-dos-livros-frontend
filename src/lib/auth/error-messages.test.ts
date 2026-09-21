@@ -34,9 +34,19 @@ describe('describeAuthError', () => {
   })
 
   it('tells the user the current password is wrong on password change', () => {
+    expect(describeAuthError('changePassword', withCode('FORBIDDEN'))).toEqual({
+      status: 403,
+      message: 'Senha atual incorreta.',
+    })
+  })
+
+  it('separates an expired session from a wrong current password', () => {
     expect(
       describeAuthError('changePassword', withCode('UNAUTHENTICATED')),
-    ).toEqual({ status: 401, message: 'Senha atual incorreta.' })
+    ).toEqual({
+      status: 401,
+      message: 'Sua sessão expirou. Entre novamente.',
+    })
   })
 
   it('never shows the backend message for codes it does not know', () => {
