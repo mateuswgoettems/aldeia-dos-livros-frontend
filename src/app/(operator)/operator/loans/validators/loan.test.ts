@@ -8,7 +8,6 @@ describe('loanSchema', () => {
   const tomorrowStr = tomorrow.toISOString().split('T')[0]
 
   const valid = {
-    operatorId: 1,
     copyId: 5,
     userId: 3,
     expectedReturnDate: tomorrowStr,

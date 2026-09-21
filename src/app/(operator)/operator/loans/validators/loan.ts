@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
+// The operator is taken from the authenticated session by the API, so the
+// form neither collects nor sends it.
 export const loanSchema = z.object({
-  operatorId: z.number().int().positive(),
   copyId: z.number().int().positive(),
   userId: z.number().int().positive(),
   expectedReturnDate: z

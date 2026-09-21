@@ -16,7 +16,7 @@ import {
   UsersPageDocument,
 } from '@/gql/__generated__/graphql'
 
-export function LoanForm({ operatorId }: { operatorId: number }) {
+export function LoanForm() {
   const router = useRouter()
   const [createLoan] = useMutation(CreateLoanDocument, {
     refetchQueries: [{ query: LoansDocument }],
@@ -43,7 +43,6 @@ export function LoanForm({ operatorId }: { operatorId: number }) {
 
   const { register, handleSubmit, setValue, setError, formState: { errors, isSubmitting } } = useForm<LoanFormValues>({
     resolver: zodResolver(loanSchema),
-    defaultValues: { operatorId },
   })
 
   const onSubmit = async (values: LoanFormValues) => {
@@ -51,7 +50,6 @@ export function LoanForm({ operatorId }: { operatorId: number }) {
       const result = await createLoan({
         variables: {
           input: {
-            operatorId: values.operatorId,
             copyId: values.copyId,
             userId: values.userId,
             expectedReturnDate: values.expectedReturnDate,
