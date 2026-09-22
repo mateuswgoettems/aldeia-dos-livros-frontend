@@ -12,11 +12,14 @@ export function visitorHeaders(req: Request): Record<string, string> {
   const secret = process.env.INTERNAL_PROXY_SECRET
   if (!secret) return {}
 
-  const forwardedFor = req.headers.get('x-forwarded-for')
-  // Leftmost entry: the visitor. The rest are the proxies between them and
-  // this server.
-  const visitor =
-    forwardedFor?.split(',')[0]?.trim() || req.headers.get('x-real-ip')?.trim()
+  // The RIGHTMOST entry, not the leftmost. Anyone can send an
+  // X-Forwarded-For header; a platform that appends leaves the caller's own
+  // text on the left, so trusting that lets a caller hand out a different
+  // address per request and never reach any limit — with this server's secret
+  // vouching for it. The last entry is the one the nearest proxy wrote.
+  const forwarded = req.headers.get('x-forwarded-for')?.split(',') ?? []
+  const nearestProxyEntry = forwarded.at(-1)?.trim()
+  const visitor = nearestProxyEntry || req.headers.get('x-real-ip')?.trim()
 
   return visitor
     ? { 'x-internal-secret': secret, 'x-client-ip': visitor }
