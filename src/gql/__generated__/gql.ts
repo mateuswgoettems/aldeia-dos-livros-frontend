@@ -17,7 +17,7 @@ type Documents = {
     "\n  mutation CreatePublicationForm($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": typeof types.CreatePublicationFormDocument,
     "\n  mutation UpdatePublicationForm($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": typeof types.UpdatePublicationFormDocument,
     "\n  mutation CreatePublicationTypeInline($input: CreatePublicationTypeInput!) {\n    createPublicationType(input: $input) {\n      id\n      description\n    }\n  }\n": typeof types.CreatePublicationTypeInlineDocument,
-    "\n  query AuthorsForForm {\n    authors {\n      id\n      name\n    }\n  }\n": typeof types.AuthorsForFormDocument,
+    "\n  query AuthorsForForm($name: String) {\n    authors(filter: { name: $name }) {\n      id\n      name\n    }\n  }\n": typeof types.AuthorsForFormDocument,
     "\n  mutation CreateAuthorInline($input: CreateAuthorInput!) {\n    createAuthor(input: $input) {\n      id\n      name\n    }\n  }\n": typeof types.CreateAuthorInlineDocument,
     "\n  query LoansWithCode($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        user { id fullName }\n        copy { id code publicationId status }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": typeof types.LoansWithCodeDocument,
     "\n  query OverdueLoansWithCode {\n    overdueLoans {\n      id\n      copyId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      user { id fullName }\n      copy { id code publicationId status }\n    }\n  }\n": typeof types.OverdueLoansWithCodeDocument,
@@ -43,7 +43,7 @@ const documents: Documents = {
     "\n  mutation CreatePublicationForm($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": types.CreatePublicationFormDocument,
     "\n  mutation UpdatePublicationForm($id: Int!, $input: UpdatePublicationInput!) {\n    updatePublication(id: $id, input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": types.UpdatePublicationFormDocument,
     "\n  mutation CreatePublicationTypeInline($input: CreatePublicationTypeInput!) {\n    createPublicationType(input: $input) {\n      id\n      description\n    }\n  }\n": types.CreatePublicationTypeInlineDocument,
-    "\n  query AuthorsForForm {\n    authors {\n      id\n      name\n    }\n  }\n": types.AuthorsForFormDocument,
+    "\n  query AuthorsForForm($name: String) {\n    authors(filter: { name: $name }) {\n      id\n      name\n    }\n  }\n": types.AuthorsForFormDocument,
     "\n  mutation CreateAuthorInline($input: CreateAuthorInput!) {\n    createAuthor(input: $input) {\n      id\n      name\n    }\n  }\n": types.CreateAuthorInlineDocument,
     "\n  query LoansWithCode($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        user { id fullName }\n        copy { id code publicationId status }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": types.LoansWithCodeDocument,
     "\n  query OverdueLoansWithCode {\n    overdueLoans {\n      id\n      copyId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      user { id fullName }\n      copy { id code publicationId status }\n    }\n  }\n": types.OverdueLoansWithCodeDocument,
@@ -95,7 +95,7 @@ export function graphql(source: "\n  mutation CreatePublicationTypeInline($input
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query AuthorsForForm {\n    authors {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  query AuthorsForForm {\n    authors {\n      id\n      name\n    }\n  }\n"];
+export function graphql(source: "\n  query AuthorsForForm($name: String) {\n    authors(filter: { name: $name }) {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  query AuthorsForForm($name: String) {\n    authors(filter: { name: $name }) {\n      id\n      name\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
