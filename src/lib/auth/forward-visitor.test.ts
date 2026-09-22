@@ -26,10 +26,19 @@ describe('visitorHeaders', () => {
     })
   })
 
-  it('takes the visitor, not the proxies behind them', () => {
+  it('takes the entry the nearest proxy wrote, not the one the caller sent', () => {
+    // A caller can put anything on the left of X-Forwarded-For. Trusting it
+    // would let them claim a fresh address per request — with this server's
+    // secret vouching for the lie — and never reach any limit.
     const headers = visitorHeaders(
-      request({ 'x-forwarded-for': '203.0.113.9, 70.41.3.18, 150.172.238.178' }),
+      request({ 'x-forwarded-for': '1.2.3.4, 203.0.113.9' }),
     )
+
+    expect(headers['x-client-ip']).toBe('203.0.113.9')
+  })
+
+  it('uses the only entry when the platform replaced the header', () => {
+    const headers = visitorHeaders(request({ 'x-forwarded-for': '203.0.113.9' }))
 
     expect(headers['x-client-ip']).toBe('203.0.113.9')
   })
