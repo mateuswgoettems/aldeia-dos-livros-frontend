@@ -2,6 +2,7 @@ query LibraryStats {
   libraryStats {
     publications
     copies
+    availableCopies
     activeReaders
   }
 }
