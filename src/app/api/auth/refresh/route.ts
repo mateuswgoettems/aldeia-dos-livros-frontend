@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { visitorHeaders } from '@/lib/auth/forward-visitor'
 
 const GRAPHQL_URL =
   process.env.GRAPHQL_INTERNAL_URL ??
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   const gqlRes = await fetch(GRAPHQL_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...visitorHeaders(req) },
     body: JSON.stringify({
       query: REFRESH_MUTATION,
       variables: { token: refreshToken },
