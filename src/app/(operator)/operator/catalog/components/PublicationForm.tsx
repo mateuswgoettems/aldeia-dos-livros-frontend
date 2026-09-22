@@ -41,9 +41,11 @@ const CreatePublicationTypeMutation = gql`
   }
 `
 
+// Searched on the server: the API returns one page of authors, so the form
+// asks for the ones matching what was typed instead of holding the list.
 const AuthorsQuery = gql`
-  query AuthorsForForm {
-    authors {
+  query AuthorsForForm($name: String) {
+    authors(filter: { name: $name }) {
       id
       name
     }
@@ -89,17 +91,22 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors }
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const { data: typesData, refetch: refetchTypes } = useQuery(PublicationTypesDocument)
-  const { data: authorsData, refetch: refetchAuthors } = useQuery<AuthorsQueryResult>(AuthorsQuery)
-  const publicationTypes = typesData?.publicationTypes ?? []
-  const allAuthors: Author[] = authorsData?.authors ?? []
-
-  const filteredAuthors = allAuthors.filter(
-    (a) =>
-      a.name.toLowerCase().includes(authorSearch.toLowerCase()) &&
-      !selectedAuthors.some((s) => s.id === a.id),
+  const trimmedAuthorSearch = authorSearch.trim()
+  const { data: authorsData, refetch: refetchAuthors } = useQuery<AuthorsQueryResult>(
+    AuthorsQuery,
+    {
+      variables: { name: trimmedAuthorSearch },
+      skip: trimmedAuthorSearch.length < 2,
+    },
   )
-  const exactMatch = allAuthors.some(
-    (a) => a.name.toLowerCase() === authorSearch.trim().toLowerCase(),
+  const publicationTypes = typesData?.publicationTypes ?? []
+  const matchingAuthors: Author[] = authorsData?.authors ?? []
+
+  const filteredAuthors = matchingAuthors.filter(
+    (a) => !selectedAuthors.some((s) => s.id === a.id),
+  )
+  const exactMatch = matchingAuthors.some(
+    (a) => a.name.toLowerCase() === trimmedAuthorSearch.toLowerCase(),
   )
 
   // Close dropdown on outside click
