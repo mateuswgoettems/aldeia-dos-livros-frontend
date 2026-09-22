@@ -61,3 +61,13 @@ export function bookJsonLd(book: SeoBook, url: string): Record<string, unknown> 
       : {}),
   }
 }
+
+/**
+ * Serialises the JSON-LD for a <script> tag. JSON.stringify alone is not
+ * enough: a "</script>" inside any value — a title or an author name, typed
+ * by an operator — would close the tag and turn the rest into markup the
+ * browser executes. Escaping "<" is what the Next.js docs prescribe.
+ */
+export function jsonLdHtml(jsonLd: Record<string, unknown>): string {
+  return JSON.stringify(jsonLd).replace(/</g, '\\u003c')
+}

@@ -5,7 +5,7 @@ import { BookOpen, ArrowLeft, BookMarked, Clock, Hash, Building, Layers } from '
 import { getApolloClient } from '@/lib/apollo/client'
 import { PublicationDocument, CopiesDocument, PublicationsDocument } from '@/gql/__generated__/graphql'
 import { site } from '@/lib/site'
-import { bookDescription, bookJsonLd, type SeoBook } from '@/lib/seo/book'
+import { bookDescription, bookJsonLd, jsonLdHtml, type SeoBook } from '@/lib/seo/book'
 
 /**
  * Every book page used to answer with the site's own title and description,
@@ -90,7 +90,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
       {/* Read by search engines, invisible to readers. */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
       <Link
         href="/catalogo"
