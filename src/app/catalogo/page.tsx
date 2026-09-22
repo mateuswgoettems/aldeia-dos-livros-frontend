@@ -1,6 +1,20 @@
 import { getApolloClient } from '@/lib/apollo/client'
 import { PublicationsDocument, PublicationTypesDocument } from '@/gql/__generated__/graphql'
 import { CatalogClient } from './components/CatalogClient'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Catálogo',
+  description:
+    'Todo o acervo: busque por título, autor ou ISBN e veja quantos exemplares estão disponíveis para empréstimo.',
+  alternates: { canonical: '/catalogo' },
+  openGraph: {
+    title: 'Catálogo',
+    description:
+      'Todo o acervo: busque por título, autor ou ISBN e veja quantos exemplares estão disponíveis para empréstimo.',
+    url: '/catalogo',
+  },
+}
 
 const PAGE_SIZE = 20
 
