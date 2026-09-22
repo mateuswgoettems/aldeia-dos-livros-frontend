@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { visitorHeaders } from '@/lib/auth/forward-visitor'
 import { describeAuthError } from '@/lib/auth/error-messages'
 
 const GRAPHQL_URL =
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
+      ...visitorHeaders(req),
     },
     body: JSON.stringify({
       query: CHANGE_PASSWORD_MUTATION,
