@@ -9,6 +9,7 @@ import { useState, Suspense } from 'react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { resolveLoginRedirect } from '@/lib/auth/jwt'
+import { site } from '@/lib/site'
 
 const schema = z.object({
   email: z.string().email('Email inválido'),
@@ -85,9 +86,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-cream flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-serif text-3xl text-brown-900">
-            Aldeia dos Livros
-          </h1>
+          <h1 className="font-serif text-3xl text-brown-900">{site.name}</h1>
           <p className="text-brown-600 mt-1 text-sm">Acesse sua conta</p>
         </div>
         <div className="bg-white rounded-2xl border border-brown-200 p-8 shadow-sm">
