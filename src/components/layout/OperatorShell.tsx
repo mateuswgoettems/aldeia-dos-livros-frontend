@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { BookOpen, Contact, FileText, LogOut, Users, Menu, X } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useState } from 'react'
+import { site } from '@/lib/site'
 
 const NAV_ITEMS = [
   { href: '/operator/catalog', label: 'Catálogo', icon: BookOpen },
@@ -35,7 +36,7 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
     <aside className="w-56 bg-brown-900 flex flex-col h-full">
       <div className="px-6 py-5 border-b border-brown-800 flex items-center justify-between">
         <div>
-          <span className="font-serif text-cream text-lg">Aldeia dos Livros</span>
+          <span className="font-serif text-cream text-lg">{site.name}</span>
           <p className="text-brown-600 text-xs mt-0.5">Painel do Operador</p>
         </div>
         <button
