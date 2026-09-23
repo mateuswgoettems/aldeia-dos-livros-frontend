@@ -4,12 +4,17 @@ import { useState, useRef, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { useMutation, useQuery, gql } from '@apollo/client'
+import { useMutation, useQuery, useApolloClient, gql } from '@apollo/client'
 import { X } from 'lucide-react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { publicationSchema, type PublicationFormValues } from '../validators/publication'
 import { graphql } from '@/gql/__generated__'
+import {
+  ACCEPT_ATTRIBUTE,
+  coverFileProblem,
+  uploadCover,
+} from '@/lib/covers/upload'
 import { PublicationTypesDocument } from '@/gql/__generated__/graphql'
 
 const CreatePublicationMutation = graphql(`
@@ -66,15 +71,61 @@ interface CreatePublicationTypeResult { createPublicationType: { id: number; des
 interface CreateAuthorResult { createAuthor: Author }
 interface AuthorsQueryResult { authors: Author[] }
 
+const RemoveCoverMutation = gql`
+  mutation RemovePublicationCoverForm($publicationId: Int!) {
+    removePublicationCover(publicationId: $publicationId) {
+      id
+      coverUrl
+    }
+  }
+`
+
 interface PublicationFormProps {
   publicationId?: number
   defaultValues?: Partial<PublicationFormValues>
   defaultAuthors?: Author[]
+  defaultCoverUrl?: string | null
 }
 
-export function PublicationForm({ publicationId, defaultValues, defaultAuthors }: PublicationFormProps) {
+export function PublicationForm({ publicationId, defaultValues, defaultAuthors, defaultCoverUrl }: PublicationFormProps) {
   const router = useRouter()
   const isEditing = publicationId !== undefined
+  const apollo = useApolloClient()
+
+  // Cover: the file goes straight to the storage, never through this app.
+  // On a new publication there is no id to attach it to yet, so it waits for
+  // the save and is uploaded right after.
+  const [coverUrl, setCoverUrl] = useState<string | null>(defaultCoverUrl ?? null)
+  const [coverFile, setCoverFile] = useState<File | null>(null)
+  const [coverPreview, setCoverPreview] = useState<string | null>(null)
+  const [coverError, setCoverError] = useState<string | null>(null)
+  const [removeCover] = useMutation(RemoveCoverMutation)
+
+  const pickCover = (file: File | null) => {
+    setCoverError(null)
+    if (!file) return
+    const problem = coverFileProblem(file)
+    if (problem) {
+      setCoverError(problem)
+      return
+    }
+    setCoverFile(file)
+    setCoverPreview(URL.createObjectURL(file))
+  }
+
+  const dropCover = async () => {
+    setCoverError(null)
+    setCoverFile(null)
+    setCoverPreview(null)
+    if (!isEditing || !coverUrl) return
+    try {
+      await removeCover({ variables: { publicationId } })
+      setCoverUrl(null)
+      router.refresh()
+    } catch (err: unknown) {
+      setCoverError(err instanceof Error ? err.message : 'Não foi possível remover a capa.')
+    }
+  }
 
   // Publication type
   const [showNewType, setShowNewType] = useState(false)
@@ -214,6 +265,7 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors }
             },
           },
         })
+        if (coverFile) await uploadCover(apollo, publicationId, coverFile)
         router.push(`/operator/catalog/${publicationId}`)
         router.refresh()
       } else {
@@ -231,6 +283,8 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors }
           },
         })
         const id = result.data?.createPublication.id
+        // Only now does the cover have a publication to belong to.
+        if (coverFile && id) await uploadCover(apollo, id, coverFile)
         router.push(`/operator/catalog/${id}`)
       }
     } catch (err: unknown) {
@@ -266,6 +320,57 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors }
         error={errors.edition?.message}
         {...register('edition')}
       />
+
+      {/* Cover */}
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-brown-900" htmlFor="cover">
+          Capa (opcional)
+        </label>
+
+        <div className="flex items-start gap-4">
+          {coverPreview || coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={coverPreview ?? coverUrl ?? ''}
+              alt="Prévia da capa"
+              className="w-24 h-32 object-cover rounded-lg border border-brown-200 bg-cream-dark"
+            />
+          ) : (
+            <div className="w-24 h-32 rounded-lg border border-dashed border-brown-300 bg-cream-dark flex items-center justify-center text-brown-400 text-xs text-center px-2">
+              Sem capa
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 pt-1">
+            <input
+              id="cover"
+              type="file"
+              accept={ACCEPT_ATTRIBUTE}
+              onChange={(e) => pickCover(e.target.files?.[0] ?? null)}
+              className="text-sm text-brown-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brown-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-brown-900 hover:file:bg-brown-200"
+            />
+            <p className="text-xs text-brown-600">
+              JPG, PNG, WebP ou GIF, até 5 MB.
+              {!isEditing && ' Enviada assim que a publicação for salva.'}
+            </p>
+            {(coverPreview || coverUrl) && (
+              <button
+                type="button"
+                onClick={dropCover}
+                className="self-start text-sm text-red-600 hover:underline"
+              >
+                Remover capa
+              </button>
+            )}
+          </div>
+        </div>
+
+        {coverError && (
+          <p role="alert" className="text-sm text-red-500 mt-1">
+            {coverError}
+          </p>
+        )}
+      </div>
 
       {/* Authors combobox */}
       <div className="flex flex-col gap-1">
