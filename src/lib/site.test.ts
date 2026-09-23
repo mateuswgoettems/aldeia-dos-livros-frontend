@@ -50,4 +50,15 @@ describe('resolveSiteUrl', () => {
     expect(site.description).toBeTruthy()
     expect(() => new URL(site.url)).not.toThrow()
   })
+
+  it('carries everything the screens would otherwise hardcode', () => {
+    // The point of this file: changing client means changing it, and
+    // nothing else. A missing field here means a screen kept its own copy.
+    expect(site.shortName).toBeTruthy()
+    expect(site.tagline).toBeTruthy()
+    expect(site.contact.address).toBeTruthy()
+    expect(site.contact.phone).toBeTruthy()
+    expect(site.contact.email).toBeTruthy()
+    expect(site.openingHours.length).toBeGreaterThan(0)
+  })
 })
