@@ -19,6 +19,7 @@ type Documents = {
     "\n  mutation CreatePublicationTypeInline($input: CreatePublicationTypeInput!) {\n    createPublicationType(input: $input) {\n      id\n      description\n    }\n  }\n": typeof types.CreatePublicationTypeInlineDocument,
     "\n  query AuthorsForForm($name: String) {\n    authors(filter: { name: $name }) {\n      id\n      name\n    }\n  }\n": typeof types.AuthorsForFormDocument,
     "\n  mutation CreateAuthorInline($input: CreateAuthorInput!) {\n    createAuthor(input: $input) {\n      id\n      name\n    }\n  }\n": typeof types.CreateAuthorInlineDocument,
+    "\n  mutation RemovePublicationCoverForm($publicationId: Int!) {\n    removePublicationCover(publicationId: $publicationId) {\n      id\n      coverUrl\n    }\n  }\n": typeof types.RemovePublicationCoverFormDocument,
     "\n  query LoansWithCode($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        user { id fullName }\n        copy { id code publicationId status }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": typeof types.LoansWithCodeDocument,
     "\n  query OverdueLoansWithCode {\n    overdueLoans {\n      id\n      copyId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      user { id fullName }\n      copy { id code publicationId status }\n    }\n  }\n": typeof types.OverdueLoansWithCodeDocument,
     "fragment LoanFields on LoanObject {\n  id\n  loanDateTime\n  expectedReturnDate\n  isOverdue\n  operatorId\n  copyId\n  userId\n  user {\n    id\n    fullName\n    email\n  }\n  copy {\n    id\n    status\n    publicationId\n  }\n  operator {\n    id\n    fullName\n  }\n  createdAt\n  updatedAt\n}": typeof types.LoanFieldsFragmentDoc,
@@ -38,6 +39,8 @@ type Documents = {
     "query PublicationTypes {\n  publicationTypes {\n    id\n    description\n  }\n}": typeof types.PublicationTypesDocument,
     "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    availableCopies\n    activeReaders\n  }\n}": typeof types.LibraryStatsDocument,
     "query Me {\n  me {\n    id\n    fullName\n    email\n    cpf\n    matricula\n    username\n    role\n    phone\n    createdAt\n  }\n}\n\nquery UsersPage($pagination: PaginationInput) {\n  users(pagination: $pagination) {\n    items {\n      id\n      cpf\n      matricula\n      fullName\n      username\n      email\n      role\n      active\n      createdAt\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery User($id: Int!) {\n  user(id: $id) {\n    id\n    cpf\n    matricula\n    fullName\n    username\n    email\n    role\n    active\n    phone\n  }\n}": typeof types.MeDocument,
+    "\n  mutation PrepareCoverUpload($publicationId: Int!, $contentType: String!) {\n    prepareCoverUpload(publicationId: $publicationId, contentType: $contentType) {\n      uploadUrl\n      key\n      publicUrl\n    }\n  }\n": typeof types.PrepareCoverUploadDocument,
+    "\n  mutation SetPublicationCover($publicationId: Int!, $key: String!) {\n    setPublicationCover(publicationId: $publicationId, key: $key) {\n      id\n      coverUrl\n    }\n  }\n": typeof types.SetPublicationCoverDocument,
 };
 const documents: Documents = {
     "\n  mutation CreatePublicationForm($input: CreatePublicationInput!) {\n    createPublication(input: $input) {\n      id\n      title\n      publicationYear\n    }\n  }\n": types.CreatePublicationFormDocument,
@@ -45,6 +48,7 @@ const documents: Documents = {
     "\n  mutation CreatePublicationTypeInline($input: CreatePublicationTypeInput!) {\n    createPublicationType(input: $input) {\n      id\n      description\n    }\n  }\n": types.CreatePublicationTypeInlineDocument,
     "\n  query AuthorsForForm($name: String) {\n    authors(filter: { name: $name }) {\n      id\n      name\n    }\n  }\n": types.AuthorsForFormDocument,
     "\n  mutation CreateAuthorInline($input: CreateAuthorInput!) {\n    createAuthor(input: $input) {\n      id\n      name\n    }\n  }\n": types.CreateAuthorInlineDocument,
+    "\n  mutation RemovePublicationCoverForm($publicationId: Int!) {\n    removePublicationCover(publicationId: $publicationId) {\n      id\n      coverUrl\n    }\n  }\n": types.RemovePublicationCoverFormDocument,
     "\n  query LoansWithCode($pagination: PaginationInput, $filter: LoanFilterInput) {\n    loans(pagination: $pagination, filter: $filter) {\n      items {\n        id\n        copyId\n        loanDateTime\n        expectedReturnDate\n        isOverdue\n        user { id fullName }\n        copy { id code publicationId status }\n      }\n      total\n      page\n      totalPages\n    }\n  }\n": types.LoansWithCodeDocument,
     "\n  query OverdueLoansWithCode {\n    overdueLoans {\n      id\n      copyId\n      loanDateTime\n      expectedReturnDate\n      isOverdue\n      user { id fullName }\n      copy { id code publicationId status }\n    }\n  }\n": types.OverdueLoansWithCodeDocument,
     "fragment LoanFields on LoanObject {\n  id\n  loanDateTime\n  expectedReturnDate\n  isOverdue\n  operatorId\n  copyId\n  userId\n  user {\n    id\n    fullName\n    email\n  }\n  copy {\n    id\n    status\n    publicationId\n  }\n  operator {\n    id\n    fullName\n  }\n  createdAt\n  updatedAt\n}": types.LoanFieldsFragmentDoc,
@@ -64,6 +68,8 @@ const documents: Documents = {
     "query PublicationTypes {\n  publicationTypes {\n    id\n    description\n  }\n}": types.PublicationTypesDocument,
     "query LibraryStats {\n  libraryStats {\n    publications\n    copies\n    availableCopies\n    activeReaders\n  }\n}": types.LibraryStatsDocument,
     "query Me {\n  me {\n    id\n    fullName\n    email\n    cpf\n    matricula\n    username\n    role\n    phone\n    createdAt\n  }\n}\n\nquery UsersPage($pagination: PaginationInput) {\n  users(pagination: $pagination) {\n    items {\n      id\n      cpf\n      matricula\n      fullName\n      username\n      email\n      role\n      active\n      createdAt\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery User($id: Int!) {\n  user(id: $id) {\n    id\n    cpf\n    matricula\n    fullName\n    username\n    email\n    role\n    active\n    phone\n  }\n}": types.MeDocument,
+    "\n  mutation PrepareCoverUpload($publicationId: Int!, $contentType: String!) {\n    prepareCoverUpload(publicationId: $publicationId, contentType: $contentType) {\n      uploadUrl\n      key\n      publicUrl\n    }\n  }\n": types.PrepareCoverUploadDocument,
+    "\n  mutation SetPublicationCover($publicationId: Int!, $key: String!) {\n    setPublicationCover(publicationId: $publicationId, key: $key) {\n      id\n      coverUrl\n    }\n  }\n": types.SetPublicationCoverDocument,
 };
 
 /**
@@ -100,6 +106,10 @@ export function graphql(source: "\n  query AuthorsForForm($name: String) {\n    
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation CreateAuthorInline($input: CreateAuthorInput!) {\n    createAuthor(input: $input) {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  mutation CreateAuthorInline($input: CreateAuthorInput!) {\n    createAuthor(input: $input) {\n      id\n      name\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RemovePublicationCoverForm($publicationId: Int!) {\n    removePublicationCover(publicationId: $publicationId) {\n      id\n      coverUrl\n    }\n  }\n"): (typeof documents)["\n  mutation RemovePublicationCoverForm($publicationId: Int!) {\n    removePublicationCover(publicationId: $publicationId) {\n      id\n      coverUrl\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -176,6 +186,14 @@ export function graphql(source: "query LibraryStats {\n  libraryStats {\n    pub
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "query Me {\n  me {\n    id\n    fullName\n    email\n    cpf\n    matricula\n    username\n    role\n    phone\n    createdAt\n  }\n}\n\nquery UsersPage($pagination: PaginationInput) {\n  users(pagination: $pagination) {\n    items {\n      id\n      cpf\n      matricula\n      fullName\n      username\n      email\n      role\n      active\n      createdAt\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery User($id: Int!) {\n  user(id: $id) {\n    id\n    cpf\n    matricula\n    fullName\n    username\n    email\n    role\n    active\n    phone\n  }\n}"): (typeof documents)["query Me {\n  me {\n    id\n    fullName\n    email\n    cpf\n    matricula\n    username\n    role\n    phone\n    createdAt\n  }\n}\n\nquery UsersPage($pagination: PaginationInput) {\n  users(pagination: $pagination) {\n    items {\n      id\n      cpf\n      matricula\n      fullName\n      username\n      email\n      role\n      active\n      createdAt\n    }\n    total\n    page\n    totalPages\n  }\n}\n\nquery User($id: Int!) {\n  user(id: $id) {\n    id\n    cpf\n    matricula\n    fullName\n    username\n    email\n    role\n    active\n    phone\n  }\n}"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation PrepareCoverUpload($publicationId: Int!, $contentType: String!) {\n    prepareCoverUpload(publicationId: $publicationId, contentType: $contentType) {\n      uploadUrl\n      key\n      publicUrl\n    }\n  }\n"): (typeof documents)["\n  mutation PrepareCoverUpload($publicationId: Int!, $contentType: String!) {\n    prepareCoverUpload(publicationId: $publicationId, contentType: $contentType) {\n      uploadUrl\n      key\n      publicUrl\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SetPublicationCover($publicationId: Int!, $key: String!) {\n    setPublicationCover(publicationId: $publicationId, key: $key) {\n      id\n      coverUrl\n    }\n  }\n"): (typeof documents)["\n  mutation SetPublicationCover($publicationId: Int!, $key: String!) {\n    setPublicationCover(publicationId: $publicationId, key: $key) {\n      id\n      coverUrl\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

@@ -20,6 +20,7 @@ export default async function EditPublicationPage({
       <h1 className="font-serif text-3xl text-brown-900 mb-6">Editar Publicação</h1>
       <PublicationForm
         publicationId={pub.id}
+        defaultCoverUrl={pub.coverUrl ?? null}
         defaultValues={{
           title: pub.title,
           publicationYear: pub.publicationYear,
