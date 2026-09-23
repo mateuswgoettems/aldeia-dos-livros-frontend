@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { BookOpen, User, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
+import { site } from '@/lib/site'
 
 const navLinks = [
   { href: '/', label: 'Início' },
@@ -66,7 +67,7 @@ export default function Navbar() {
               <BookOpen size={20} className="text-white" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-serif text-cream text-base font-semibold tracking-wide">Aldeia dos</span>
+              <span className="font-serif text-cream text-base font-semibold tracking-wide">{site.shortName}</span>
               <span className="font-serif text-brown-300 text-xs font-normal tracking-widest uppercase">Livros</span>
             </div>
           </Link>
