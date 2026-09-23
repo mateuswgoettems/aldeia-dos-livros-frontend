@@ -1,13 +1,12 @@
 import { ChangePasswordForm } from './components/ChangePasswordForm'
+import { site } from '@/lib/site'
 
 export default function ChangePasswordPage() {
   return (
     <div className="min-h-screen bg-cream flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-serif text-3xl text-brown-900">
-            Aldeia dos Livros
-          </h1>
+          <h1 className="font-serif text-3xl text-brown-900">{site.name}</h1>
           <p className="text-brown-600 mt-1 text-sm">
             Troque sua senha de acesso
           </p>
