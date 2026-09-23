@@ -7,6 +7,7 @@ import {
 } from '@/gql/__generated__/graphql'
 import { FeaturedBooks, type FeaturedBook } from '@/components/home/FeaturedBooks'
 import { StatsStrip, type LibraryStats } from '@/components/home/StatsStrip'
+import { site } from '@/lib/site'
 
 async function fetchHomeData(): Promise<{
   featuredBooks: FeaturedBook[]
@@ -71,7 +72,7 @@ export default async function HomePage() {
               </span>
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-cream leading-tight mb-6">
                 Bem-vindo à<br />
-                <span className="text-brown-300 italic">Aldeia dos Livros</span>
+                <span className="text-brown-300 italic">{site.name}</span>
               </h1>
               <p className="text-brown-400 text-lg font-sans leading-relaxed mb-8 max-w-lg">
                 Um espaço de cultura e acolhimento para leitores de todas as idades.
