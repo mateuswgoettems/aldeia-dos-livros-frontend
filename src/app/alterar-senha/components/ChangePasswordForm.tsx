@@ -24,14 +24,22 @@ export function ChangePasswordForm() {
 
   const onSubmit = async (values: ChangePasswordFormData) => {
     setServerError(null)
-    const res = await fetch('/api/auth/change-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword,
-      }),
-    })
+    const changePassword = () =>
+      fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: values.currentPassword,
+          newPassword: values.newPassword,
+        }),
+      })
+
+    let res = await changePassword()
+    // The access token may have expired while the form was open: renew it and retry once.
+    if (res.status === 401) {
+      const refreshed = await fetch('/api/auth/refresh', { method: 'POST' })
+      if (refreshed.ok) res = await changePassword()
+    }
 
     if (!res.ok) {
       const data = (await res.json()) as { error: string }
