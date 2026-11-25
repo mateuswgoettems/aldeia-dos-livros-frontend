@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectCrossSite } from '@/lib/auth/same-origin'
 import { UPSTREAM_TIMEOUT_MS } from '@/lib/auth/graphql-fetch'
 import { visitorHeaders } from '@/lib/auth/forward-visitor'
 
@@ -19,6 +20,9 @@ const REFRESH_MUTATION = `
 `
 
 export async function POST(req: NextRequest) {
+  const blocked = rejectCrossSite(req, { requireJson: false })
+  if (blocked) return blocked
+
   let token = req.cookies.get('access_token')?.value
   const refreshToken = req.cookies.get('refresh_token')?.value
 
