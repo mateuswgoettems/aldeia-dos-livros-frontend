@@ -46,7 +46,7 @@ describe('/api/auth/refresh', () => {
       expect(res.cookies.get('access_token')?.value).toBe('new.access')
       const refresh = res.cookies.get('refresh_token')
       expect(refresh?.value).toBe('new.refresh')
-      expect(refresh?.path).toBe('/api/auth/refresh')
+      expect(refresh?.path).toBe('/api/auth')
       expect(refresh?.httpOnly).toBe(true)
     })
 
@@ -65,7 +65,7 @@ describe('/api/auth/refresh', () => {
       expect(res.cookies.get('access_token')).toBeUndefined()
       const refresh = res.cookies.get('refresh_token')
       expect(refresh?.value).toBe('')
-      expect(refresh?.path).toBe('/api/auth/refresh')
+      expect(refresh?.path).toBe('/api/auth')
     })
 
     it('redirects to login when the backend is unreachable', async () => {
