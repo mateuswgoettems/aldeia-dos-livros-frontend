@@ -89,7 +89,11 @@ interface PublicationFormProps {
 
 export function PublicationForm({ publicationId, defaultValues, defaultAuthors, defaultCoverUrl }: PublicationFormProps) {
   const router = useRouter()
-  const isEditing = publicationId !== undefined
+  // Set once createPublication succeeds, so a resubmit after a failed cover
+  // upload updates that publication instead of creating a duplicate.
+  const [createdId, setCreatedId] = useState<number>()
+  const effectiveId = publicationId ?? createdId
+  const isEditing = effectiveId !== undefined
   const apollo = useApolloClient()
 
   // Cover: the file goes straight to the storage, never through this app.
@@ -119,7 +123,7 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors, 
     setCoverPreview(null)
     if (!isEditing || !coverUrl) return
     try {
-      await removeCover({ variables: { publicationId } })
+      await removeCover({ variables: { publicationId: effectiveId } })
       setCoverUrl(null)
       router.refresh()
     } catch (err: unknown) {
@@ -253,7 +257,7 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors, 
       if (isEditing) {
         await updatePublication({
           variables: {
-            id: publicationId,
+            id: effectiveId,
             input: {
               title: values.title,
               publicationYear: values.publicationYear,
@@ -265,8 +269,8 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors, 
             },
           },
         })
-        if (coverFile) await uploadCover(apollo, publicationId, coverFile)
-        router.push(`/operator/catalog/${publicationId}`)
+        if (coverFile) await uploadCover(apollo, effectiveId, coverFile)
+        router.push(`/operator/catalog/${effectiveId}`)
         router.refresh()
       } else {
         const result = await createPublication({
@@ -283,8 +287,18 @@ export function PublicationForm({ publicationId, defaultValues, defaultAuthors, 
           },
         })
         const id = result.data?.createPublication.id
+        if (id) setCreatedId(id)
         // Only now does the cover have a publication to belong to.
-        if (coverFile && id) await uploadCover(apollo, id, coverFile)
+        if (coverFile && id) {
+          try {
+            await uploadCover(apollo, id, coverFile)
+          } catch {
+            setError('root', {
+              message: 'Publicação criada, mas o envio da capa falhou. Tente enviar novamente.',
+            })
+            return
+          }
+        }
         router.push(`/operator/catalog/${id}`)
       }
     } catch (err: unknown) {
