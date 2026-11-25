@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { useMutation } from '@apollo/client'
+import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
-import { CopiesDocument, UpdateCopyDocument, type CopyStatus } from '@/gql/__generated__/graphql'
+import { UpdateCopyDocument, type CopyStatus } from '@/gql/__generated__/graphql'
 
 interface Copy {
   id: number
@@ -45,19 +46,23 @@ const TRANSITIONS: Record<string, { status: CopyStatus; label: string; confirm?:
   ],
 }
 
-export function CopyList({ copies, publicationId }: { copies: Copy[]; publicationId: number }) {
+export function CopyList({ copies }: { copies: Copy[] }) {
   const [loadingId, setLoadingId] = useState<number | null>(null)
   const [pendingConfirm, setPendingConfirm] = useState<{ copyId: number; status: CopyStatus } | null>(null)
 
-  const [updateCopy] = useMutation(UpdateCopyDocument, {
-    refetchQueries: [{ query: CopiesDocument, variables: { filter: { publicationId } } }],
-  })
+  const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+  const [updateCopy] = useMutation(UpdateCopyDocument)
 
   const apply = async (copyId: number, status: CopyStatus) => {
     setLoadingId(copyId)
     setPendingConfirm(null)
+    setError(null)
     try {
       await updateCopy({ variables: { id: copyId, input: { status } } })
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao atualizar exemplar')
     } finally {
       setLoadingId(null)
     }
@@ -68,7 +73,13 @@ export function CopyList({ copies, publicationId }: { copies: Copy[]; publicatio
   }
 
   return (
-    <table className="w-full text-sm">
+    <>
+      {error && (
+        <p className="text-sm text-red-500" role="alert">
+          {error}
+        </p>
+      )}
+      <table className="w-full text-sm">
       <thead className="bg-cream-dark border-b border-brown-200">
         <tr>
           <th className="text-left px-4 py-3 font-medium text-brown-900">Código</th>
@@ -136,5 +147,6 @@ export function CopyList({ copies, publicationId }: { copies: Copy[]; publicatio
         })}
       </tbody>
     </table>
+    </>
   )
 }
