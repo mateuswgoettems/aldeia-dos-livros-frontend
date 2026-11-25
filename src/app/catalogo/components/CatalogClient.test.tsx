@@ -43,6 +43,7 @@ const baseProps = {
   initialQuery: '',
   initialIsbn: '',
   initialTypeId: null,
+  initialAvailableOnly: false,
 }
 
 describe('CatalogClient', () => {
@@ -70,5 +71,44 @@ describe('CatalogClient', () => {
     await user.keyboard('{Enter}')
 
     expect(pushMock).toHaveBeenCalledWith('/catalogo?q=estrela')
+  })
+
+  it('checking "Apenas disponíveis" navigates with available=1 and page reset', async () => {
+    const user = userEvent.setup()
+    render(<CatalogClient {...baseProps} initialQuery="dom" initialTypeId={1} currentPage={3} totalPages={5} />)
+
+    await user.click(screen.getByRole('button', { name: /filtros/i }))
+    await user.click(screen.getByRole('checkbox', { name: /apenas disponíveis/i }))
+
+    expect(pushMock).toHaveBeenCalledWith('/catalogo?q=dom&typeId=1&available=1')
+  })
+
+  it('reflects initialAvailableOnly in the checkbox and unchecking drops available', async () => {
+    const user = userEvent.setup()
+    render(<CatalogClient {...baseProps} initialAvailableOnly />)
+
+    await user.click(screen.getByRole('button', { name: /filtros/i }))
+    const checkbox = screen.getByRole('checkbox', { name: /apenas disponíveis/i })
+    expect(checkbox).toBeChecked()
+    await user.click(checkbox)
+
+    expect(pushMock).toHaveBeenCalledWith('/catalogo')
+  })
+
+  it('pagination links keep available=1', () => {
+    render(<CatalogClient {...baseProps} initialAvailableOnly currentPage={2} totalPages={3} />)
+
+    expect(screen.getByRole('link', { name: /próximo/i })).toHaveAttribute('href', '/catalogo?page=3&available=1')
+  })
+
+  it('"Limpar filtros" drops typeId and available in a single push', async () => {
+    const user = userEvent.setup()
+    render(<CatalogClient {...baseProps} initialQuery="dom" initialTypeId={1} initialAvailableOnly />)
+
+    await user.click(screen.getByRole('button', { name: /filtros/i }))
+    await user.click(screen.getByRole('button', { name: /limpar filtros/i }))
+
+    expect(pushMock).toHaveBeenCalledTimes(1)
+    expect(pushMock).toHaveBeenCalledWith('/catalogo?q=dom')
   })
 })
