@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { UPSTREAM_TIMEOUT_MS } from '@/lib/auth/graphql-fetch'
 
 const GRAPHQL_URL =
   process.env.GRAPHQL_INTERNAL_URL ??
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ query: LOGOUT_MUTATION }),
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       })
     } catch {
       // Nothing to do: the cookies go either way.

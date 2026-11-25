@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { visitorHeaders } from '@/lib/auth/forward-visitor'
+import { graphqlFetch } from '@/lib/auth/graphql-fetch'
 import { describeAuthError } from '@/lib/auth/error-messages'
 
-const GRAPHQL_URL =
-  process.env.GRAPHQL_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-  ''
 const IS_PROD = process.env.NODE_ENV === 'production'
 
 const CHANGE_PASSWORD_MUTATION = `
@@ -29,25 +25,16 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const { currentPassword, newPassword } = (await req.json()) as {
+  const body = (await req.json().catch(() => null)) as {
     currentPassword: string
     newPassword: string
+  } | null
+  if (!body) {
+    return NextResponse.json({ error: 'Requisição inválida.' }, { status: 400 })
   }
+  const { currentPassword, newPassword } = body
 
-  const gqlRes = await fetch(GRAPHQL_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...visitorHeaders(req),
-    },
-    body: JSON.stringify({
-      query: CHANGE_PASSWORD_MUTATION,
-      variables: { input: { currentPassword, newPassword } },
-    }),
-  })
-
-  const json = (await gqlRes.json()) as {
+  const json = await graphqlFetch<{
     data?: {
       changePassword: {
         accessToken: string
@@ -58,7 +45,15 @@ export async function POST(req: NextRequest) {
       }
     }
     errors?: { message: string; extensions?: { code: string } }[]
-  }
+  }>(
+    req,
+    {
+      query: CHANGE_PASSWORD_MUTATION,
+      variables: { input: { currentPassword, newPassword } },
+    },
+    token,
+  )
+  if (json instanceof NextResponse) return json
 
   if (json.errors || !json.data?.changePassword) {
     const { status, message } = describeAuthError('changePassword', json.errors)

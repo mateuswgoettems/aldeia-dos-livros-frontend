@@ -75,4 +75,48 @@ describe('POST /api/auth/change-password', () => {
 
     expect(res.status).toBe(401)
   })
+
+  describe('when the API is unavailable', () => {
+    it('answers 502 JSON when the connection is refused', async () => {
+      global.fetch = vi.fn().mockRejectedValue(new TypeError('fetch failed'))
+
+      const res = await POST(makeRequest())
+
+      expect(res.status).toBe(502)
+      expect(((await res.json()) as { error: string }).error).toMatch(/indisponível/)
+    })
+
+    it('answers 502 JSON when the API replies with HTML', async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        status: 502,
+        json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+      } as Response)
+
+      const res = await POST(makeRequest())
+
+      expect(res.status).toBe(502)
+      expect(((await res.json()) as { error: string }).error).toMatch(/indisponível/)
+    })
+
+    it('passes a timeout signal to the upstream call', async () => {
+      await POST(makeRequest())
+
+      const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
+      expect(init.signal).toBeInstanceOf(AbortSignal)
+    })
+  })
+
+  it('answers 400 JSON for a malformed request body', async () => {
+    const res = await POST(
+      new NextRequest('http://localhost:3000/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie: 'access_token=current.jwt.token' },
+        body: '{not json',
+      }),
+    )
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'Requisição inválida.' })
+    expect(global.fetch).not.toHaveBeenCalled()
+  })
 })

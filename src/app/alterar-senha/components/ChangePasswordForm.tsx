@@ -34,15 +34,21 @@ export function ChangePasswordForm() {
         }),
       })
 
-    let res = await changePassword()
-    // The access token may have expired while the form was open: renew it and retry once.
-    if (res.status === 401) {
-      const refreshed = await fetch('/api/auth/refresh', { method: 'POST' })
-      if (refreshed.ok) res = await changePassword()
+    let res: Response
+    try {
+      res = await changePassword()
+      // The access token may have expired while the form was open: renew it and retry once.
+      if (res.status === 401) {
+        const refreshed = await fetch('/api/auth/refresh', { method: 'POST' })
+        if (refreshed.ok) res = await changePassword()
+      }
+    } catch {
+      setServerError('Não foi possível conectar. Tente novamente.')
+      return
     }
 
     if (!res.ok) {
-      const data = (await res.json()) as { error: string }
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
       setServerError(data.error ?? 'Não foi possível alterar a senha')
       return
     }
