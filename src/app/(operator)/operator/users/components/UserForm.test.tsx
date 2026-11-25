@@ -153,4 +153,16 @@ describe('UserForm edit mode', () => {
     expect(variables.input.password).toBeUndefined()
     expect(variables.input.mustChangePassword).toBeUndefined()
   })
+
+  it('sends phone: null when the phone is cleared', async () => {
+    const user = userEvent.setup()
+    render(<UserForm mode="edit" user={existingUser} />)
+
+    await user.clear(screen.getByLabelText('Phone'))
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+
+    await waitFor(() => expect(mutateMock).toHaveBeenCalled())
+    const { variables } = mutateMock.mock.calls[0][0] as { variables: { input: Record<string, unknown> } }
+    expect(variables.input.phone).toBeNull()
+  })
 })
