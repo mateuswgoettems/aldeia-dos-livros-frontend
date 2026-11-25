@@ -21,11 +21,12 @@ const PAGE_SIZE = 20
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; isbn?: string; page?: string; typeId?: string }>
+  searchParams: Promise<{ q?: string; isbn?: string; page?: string; typeId?: string; available?: string }>
 }) {
-  const { q, isbn, page: pageParam, typeId } = await searchParams
+  const { q, isbn, page: pageParam, typeId, available } = await searchParams
   const page = Math.max(1, Number(pageParam) || 1)
   const parsedTypeId = typeId ? Number(typeId) : undefined
+  const onlyAvailable = available === '1'
 
   const client = await getApolloClient()
 
@@ -38,6 +39,7 @@ export default async function CatalogPage({
           ...(q ? { title: q } : {}),
           ...(isbn ? { isbn } : {}),
           ...(parsedTypeId ? { publicationTypeId: parsedTypeId } : {}),
+          ...(onlyAvailable ? { onlyWithAvailableCopy: true } : {}),
         },
       },
     }),
@@ -75,6 +77,7 @@ export default async function CatalogPage({
         initialQuery={q ?? ''}
         initialIsbn={isbn ?? ''}
         initialTypeId={parsedTypeId ?? null}
+        initialAvailableOnly={onlyAvailable}
       />
     </div>
   )

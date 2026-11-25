@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { BookOpen, Search, X, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -19,12 +19,13 @@ type Publication = {
 
 type PublicationType = { id: number; description: string }
 
-function buildCatalogUrl(params: { q?: string; isbn?: string; page?: number; typeId?: number | null }) {
+function buildCatalogUrl(params: { q?: string; isbn?: string; page?: number; typeId?: number | null; available?: boolean }) {
   const p = new URLSearchParams()
   if (params.q) p.set('q', params.q)
   if (params.isbn) p.set('isbn', params.isbn)
   if (params.page && params.page > 1) p.set('page', String(params.page))
   if (params.typeId) p.set('typeId', String(params.typeId))
+  if (params.available) p.set('available', '1')
   const qs = p.toString()
   return qs ? `/catalogo?${qs}` : '/catalogo'
 }
@@ -40,6 +41,7 @@ export function CatalogClient({
   initialQuery,
   initialIsbn,
   initialTypeId,
+  initialAvailableOnly,
 }: {
   publications: Publication[]
   publicationTypes: PublicationType[]
@@ -49,24 +51,19 @@ export function CatalogClient({
   initialQuery: string
   initialIsbn: string
   initialTypeId: number | null
+  initialAvailableOnly: boolean
 }) {
   const router = useRouter()
   const [searchMode, setSearchMode] = useState<SearchMode>(initialIsbn ? 'isbn' : 'title')
   const [query, setQuery] = useState(initialIsbn || initialQuery)
-  const [availableOnly, setAvailableOnly] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
-
-  const filtered = useMemo(
-    () => (availableOnly ? publications.filter((p) => p.availableCopies > 0) : publications),
-    [availableOnly, publications],
-  )
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchMode === 'isbn') {
-      router.push(buildCatalogUrl({ isbn: query, typeId: initialTypeId }))
+      router.push(buildCatalogUrl({ isbn: query, typeId: initialTypeId, available: initialAvailableOnly }))
     } else {
-      router.push(buildCatalogUrl({ q: query, typeId: initialTypeId }))
+      router.push(buildCatalogUrl({ q: query, typeId: initialTypeId, available: initialAvailableOnly }))
     }
   }
 
@@ -76,10 +73,18 @@ export function CatalogClient({
   }
 
   const handleTypeFilter = (typeId: number | null) => {
-    router.push(buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId, page: 1 }))
+    router.push(buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId, available: initialAvailableOnly, page: 1 }))
   }
 
-  const activeFiltersCount = (initialTypeId ? 1 : 0) + (availableOnly ? 1 : 0)
+  const handleAvailableFilter = (available: boolean) => {
+    router.push(buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId: initialTypeId, available, page: 1 }))
+  }
+
+  const handleClearFilters = () => {
+    router.push(buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, page: 1 }))
+  }
+
+  const activeFiltersCount = (initialTypeId ? 1 : 0) + (initialAvailableOnly ? 1 : 0)
 
   return (
     <div>
@@ -114,7 +119,7 @@ export function CatalogClient({
             {query && (
               <button
                 type="button"
-                onClick={() => { setQuery(''); router.push(buildCatalogUrl({ typeId: initialTypeId })) }}
+                onClick={() => { setQuery(''); router.push(buildCatalogUrl({ typeId: initialTypeId, available: initialAvailableOnly })) }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-brown-500 hover:text-brown-900"
               >
                 <X size={16} />
@@ -167,17 +172,17 @@ export function CatalogClient({
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={availableOnly}
-                  onChange={(e) => setAvailableOnly(e.target.checked)}
+                  checked={initialAvailableOnly}
+                  onChange={(e) => handleAvailableFilter(e.target.checked)}
                   className="w-4 h-4 accent-terracotta"
                 />
                 <span className="text-sm text-brown-900 font-sans">Apenas disponíveis</span>
               </label>
             </div>
           </div>
-          {(initialTypeId || availableOnly) && (
+          {(initialTypeId || initialAvailableOnly) && (
             <button
-              onClick={() => { setAvailableOnly(false); handleTypeFilter(null) }}
+              onClick={handleClearFilters}
               className="mt-4 text-xs text-terracotta hover:text-terracotta-dark font-medium"
             >
               Limpar filtros
@@ -187,13 +192,11 @@ export function CatalogClient({
       )}
 
       <p className="text-sm text-brown-500 font-sans mb-5">
-        {filtered.length !== publications.length
-          ? `${filtered.length} de ${total} obras`
-          : `${total} obras no acervo`}
+        {total} obras no acervo
       </p>
 
       {/* Grid */}
-      {filtered.length === 0 ? (
+      {publications.length === 0 ? (
         <div className="text-center py-20">
           <BookOpen size={48} className="text-brown-300 mx-auto mb-4 opacity-50" />
           <p className="font-serif text-xl text-brown-600">Nenhuma publicação encontrada</p>
@@ -201,7 +204,7 @@ export function CatalogClient({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filtered.map((pub) => {
+          {publications.map((pub) => {
             const authorName = pub.authors?.[0]?.name ?? 'Autor desconhecido'
             const typeLabel = pub.publicationType?.description ?? 'Sem categoria'
             return (
@@ -248,7 +251,7 @@ export function CatalogClient({
         <div className="flex items-center justify-center gap-2 mt-10">
           {currentPage > 1 ? (
             <Link
-              href={buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId: initialTypeId, page: currentPage - 1 })}
+              href={buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId: initialTypeId, available: initialAvailableOnly, page: currentPage - 1 })}
               className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-900 hover:bg-cream-dark transition-colors"
             >
               <ChevronLeft size={16} />
@@ -267,7 +270,7 @@ export function CatalogClient({
 
           {currentPage < totalPages ? (
             <Link
-              href={buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId: initialTypeId, page: currentPage + 1 })}
+              href={buildCatalogUrl({ q: initialQuery, isbn: initialIsbn, typeId: initialTypeId, available: initialAvailableOnly, page: currentPage + 1 })}
               className="flex items-center gap-1 px-4 py-2 border border-brown-200 rounded-lg text-sm text-brown-900 hover:bg-cream-dark transition-colors"
             >
               Próximo
