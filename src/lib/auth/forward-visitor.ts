@@ -7,21 +7,30 @@
  * Without a secret nothing is sent: the API then limits by connection
  * address, which for these calls is this server. See INTERNAL_PROXY_SECRET
  * on both sides.
+ *
+ * The address comes only from a source we trust, by deploy:
+ * - On Vercel (VERCEL set): the first entry of x-vercel-forwarded-for.
+ * - Self-hosted: the TRUSTED_PROXY_HOPS-th entry from the right of
+ *   x-forwarded-for; none if there are fewer entries.
+ * - Otherwise no address is sent (the secret still is). x-real-ip is never used.
  */
 export function visitorHeaders(req: Request): Record<string, string> {
-  const secret = process.env.INTERNAL_PROXY_SECRET
-  if (!secret) return {}
+  const secret = process.env.INTERNAL_PROXY_SECRET;
+  if (!secret) return {};
 
-  // The RIGHTMOST entry, not the leftmost. Anyone can send an
-  // X-Forwarded-For header; a platform that appends leaves the caller's own
-  // text on the left, so trusting that lets a caller hand out a different
-  // address per request and never reach any limit — with this server's secret
-  // vouching for it. The last entry is the one the nearest proxy wrote.
-  const forwarded = req.headers.get('x-forwarded-for')?.split(',') ?? []
-  const nearestProxyEntry = forwarded.at(-1)?.trim()
-  const visitor = nearestProxyEntry || req.headers.get('x-real-ip')?.trim()
+  let visitor: string | undefined;
+  if (process.env.VERCEL) {
+    visitor = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  } else {
+    // No trusted proxy means every header is client-controlled, so send no IP.
+    const hops = Number(process.env.TRUSTED_PROXY_HOPS);
+    if (Number.isInteger(hops) && hops > 0) {
+      const forwarded = req.headers.get("x-forwarded-for")?.split(",") ?? [];
+      visitor = forwarded[forwarded.length - hops]?.trim();
+    }
+  }
 
   return visitor
-    ? { 'x-internal-secret': secret, 'x-client-ip': visitor }
-    : { 'x-internal-secret': secret }
+    ? { "x-internal-secret": secret, "x-client-ip": visitor }
+    : { "x-internal-secret": secret };
 }
