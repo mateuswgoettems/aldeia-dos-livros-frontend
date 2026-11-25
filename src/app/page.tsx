@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BookOpen, ArrowRight, Search, Heart } from 'lucide-react'
 import { getApolloClient } from '@/lib/apollo/client'
@@ -8,6 +9,8 @@ import {
 import { FeaturedBooks, type FeaturedBook } from '@/components/home/FeaturedBooks'
 import { StatsStrip, type LibraryStats } from '@/components/home/StatsStrip'
 import { site } from '@/lib/site'
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 async function fetchHomeData(): Promise<{
   featuredBooks: FeaturedBook[]
