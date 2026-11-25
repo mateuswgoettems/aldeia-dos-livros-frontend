@@ -82,4 +82,56 @@ describe('ChangePasswordForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid current password')
     expect(assignMock).not.toHaveBeenCalled()
   })
+
+  async function submitValidForm() {
+    const user = userEvent.setup()
+    render(<ChangePasswordForm />)
+
+    await user.type(screen.getByLabelText('Senha atual'), 'Temp@123')
+    await user.type(screen.getByLabelText('Nova senha'), 'MinhaNova@1')
+    await user.type(screen.getByLabelText('Confirmar nova senha'), 'MinhaNova@1')
+    await user.click(screen.getByRole('button', { name: /salvar/i }))
+  }
+
+  const expired = {
+    ok: false,
+    status: 401,
+    json: () => Promise.resolve({ error: 'Sua sessão expirou. Entre novamente.' }),
+  } as Response
+
+  it('refreshes the session and retries once when the access token expired', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(expired)
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ accessToken: 'new' }) } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ ok: true, entityType: 'user' }),
+      } as Response)
+    global.fetch = fetchMock
+
+    await submitValidForm()
+
+    await waitFor(() => expect(assignMock).toHaveBeenCalledWith('/minha-area'))
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      '/api/auth/change-password',
+      '/api/auth/refresh',
+      '/api/auth/change-password',
+    ])
+    expect((fetchMock.mock.calls[1] as [string, RequestInit])[1].method).toBe('POST')
+  })
+
+  it('shows the error when the refresh fails', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(expired)
+      .mockResolvedValueOnce({ ok: false, status: 401, json: () => Promise.resolve({}) } as Response)
+    global.fetch = fetchMock
+
+    await submitValidForm()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sua sessão expirou')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(assignMock).not.toHaveBeenCalled()
+  })
 })
