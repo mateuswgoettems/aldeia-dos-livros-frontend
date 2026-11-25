@@ -24,7 +24,7 @@ export default async function LoanDetailPage({
     variables: { id: Number(id) },
   })
   const loan = data.loan
-  const isReturned = loan.copy?.status === 'AVAILABLE'
+  const isReturned = loan.returnDate != null
 
   const pubResult = loan.copy?.publicationId
     ? await client.query({
