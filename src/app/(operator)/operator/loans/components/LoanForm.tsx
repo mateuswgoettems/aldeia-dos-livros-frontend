@@ -29,10 +29,12 @@ export function LoanForm() {
   const { data: pubsData, loading: pubsLoading } = useQuery(PublicationsDocument, {
     variables: { filter: { title: bookSearch, onlyWithAvailableCopy: true } },
     skip: bookSearch.trim().length < 2,
+    fetchPolicy: 'network-only',
   })
   const { data: copiesData } = useQuery(CopiesDocument, {
     variables: { filter: { publicationId: selectedPublicationId ?? 0, status: 'AVAILABLE' } },
     skip: selectedPublicationId === null,
+    fetchPolicy: 'network-only',
   })
   const { data: usersData } = useQuery(UsersPageDocument, {
     // 100 is the server's ceiling on page size; a larger value is refused.
