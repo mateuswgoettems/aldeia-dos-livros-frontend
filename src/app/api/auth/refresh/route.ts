@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { visitorHeaders } from '@/lib/auth/forward-visitor'
+import { graphqlFetch } from '@/lib/auth/graphql-fetch'
 
-const GRAPHQL_URL =
-  process.env.GRAPHQL_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-  ''
 const IS_PROD = process.env.NODE_ENV === 'production'
 const REFRESH_COOKIE_PATH = '/api/auth/refresh'
 
@@ -19,20 +15,16 @@ const REFRESH_MUTATION = `
 
 type Tokens = { accessToken: string; refreshToken: string }
 
-async function refreshTokens(req: NextRequest, refreshToken: string): Promise<Tokens | null> {
-  const gqlRes = await fetch(GRAPHQL_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...visitorHeaders(req) },
-    body: JSON.stringify({
-      query: REFRESH_MUTATION,
-      variables: { token: refreshToken },
-    }),
-  })
-
-  const json = (await gqlRes.json()) as {
+/** The tokens, null when the API rejects the refresh token, or an error response when it is unreachable. */
+async function refreshTokens(
+  req: NextRequest,
+  refreshToken: string,
+): Promise<Tokens | null | NextResponse> {
+  const json = await graphqlFetch<{
     data?: { refreshToken: Tokens }
     errors?: unknown[]
-  }
+  }>(req, { query: REFRESH_MUTATION, variables: { token: refreshToken } })
+  if (json instanceof NextResponse) return json
 
   if (json.errors || !json.data?.refreshToken) return null
   return json.data.refreshToken
@@ -71,6 +63,7 @@ export async function POST(req: NextRequest) {
   }
 
   const tokens = await refreshTokens(req, refreshToken)
+  if (tokens instanceof NextResponse) return tokens
   if (!tokens) {
     return NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
   }
@@ -91,12 +84,9 @@ export async function GET(req: NextRequest) {
   const refreshToken = req.cookies.get('refresh_token')?.value
   if (!refreshToken) return NextResponse.redirect(loginUrl)
 
-  let tokens: Tokens | null
-  try {
-    tokens = await refreshTokens(req, refreshToken)
-  } catch {
-    return NextResponse.redirect(loginUrl)
-  }
+  const tokens = await refreshTokens(req, refreshToken)
+  // API down: keep the refresh cookie, the session may still be valid.
+  if (tokens instanceof NextResponse) return NextResponse.redirect(loginUrl)
 
   if (!tokens) {
     const res = NextResponse.redirect(loginUrl)
