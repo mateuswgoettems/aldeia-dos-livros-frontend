@@ -16,6 +16,7 @@ const LoansWithCodeDocument = gql`
         loanDateTime
         expectedReturnDate
         isOverdue
+        returnDate
         user { id fullName }
         copy { id code publicationId status }
       }
@@ -32,6 +33,7 @@ type LoanItem = {
   loanDateTime: unknown
   expectedReturnDate: unknown
   isOverdue: boolean
+  returnDate?: unknown | null
   user: { id: number; fullName: string } | null
   copy: { id: number; code: string; publicationId: number; status: string } | null
 }
@@ -47,6 +49,7 @@ const OverdueLoansWithCodeDocument = gql`
       loanDateTime
       expectedReturnDate
       isOverdue
+      returnDate
       user { id fullName }
       copy { id code publicationId status }
     }
@@ -156,7 +159,7 @@ export default async function LoansPage({
                   {format(new Date(loan.expectedReturnDate as string), 'dd/MM/yyyy', { locale: ptBR })}
                 </td>
                 <td className="px-4 py-3">
-                  {loan.copy?.status === 'AVAILABLE' ? (
+                  {loan.returnDate != null ? (
                     <Badge variant="default">Devolvido</Badge>
                   ) : loan.isOverdue ? (
                     <Badge variant="error">Em atraso</Badge>
@@ -169,7 +172,7 @@ export default async function LoansPage({
                     href={`/operator/loans/${loan.id}`}
                     className="text-terracotta hover:underline text-sm font-medium"
                   >
-                    {loan.copy?.status === 'AVAILABLE' ? 'Detalhes' : 'Devolver'}
+                    {loan.returnDate != null ? 'Detalhes' : 'Devolver'}
                   </Link>
                 </td>
               </tr>
