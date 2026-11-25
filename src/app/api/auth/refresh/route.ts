@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectCrossSite } from '@/lib/auth/same-origin'
 import { graphqlFetch } from '@/lib/auth/graphql-fetch'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -57,6 +58,9 @@ function sanitizeRedirect(raw: string | null, base: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = rejectCrossSite(req, { requireJson: false })
+  if (blocked) return blocked
+
   const refreshToken = req.cookies.get('refresh_token')?.value
   if (!refreshToken) {
     return NextResponse.json({ error: 'No refresh token' }, { status: 401 })
