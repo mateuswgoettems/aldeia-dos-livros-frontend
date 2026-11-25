@@ -3,6 +3,7 @@ fragment LoanFields on LoanObject {
   loanDateTime
   expectedReturnDate
   isOverdue
+  returnDate
   operatorId
   copyId
   userId
