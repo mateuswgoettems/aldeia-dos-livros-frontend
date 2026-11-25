@@ -1,5 +1,6 @@
 import { it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { InMemoryCache } from '@apollo/client'
 import { MockedProvider } from '@apollo/client/testing'
 import { PublicationsDocument, CopiesDocument, UsersPageDocument } from '@/gql/__generated__/graphql'
 import { LoanForm } from './LoanForm'
@@ -77,4 +78,36 @@ it('shows an error message when no book matches the search', async () => {
   )
   fireEvent.change(screen.getByPlaceholderText(/buscar livro/i), { target: { value: 'zzz' } })
   expect(await screen.findByText(/nenhum livro encontrado/i)).toBeInTheDocument()
+})
+
+it('shows fresh copies from the network instead of a stale cached one', async () => {
+  const cache = new InMemoryCache()
+  cache.writeQuery({
+    query: CopiesDocument,
+    variables: { filter: { publicationId: 1, status: 'AVAILABLE' } },
+    data: { copies: [{ id: 10, code: 'CC-01', status: 'AVAILABLE', publicationId: 1, createdAt: '', updatedAt: '' }] },
+  })
+  const freshMocks = [
+    mocks[0],
+    {
+      request: { query: CopiesDocument, variables: { filter: { publicationId: 1, status: 'AVAILABLE' } } },
+      result: {
+        data: {
+          copies: [{ __typename: 'CopyObject', id: 11, code: 'CC-02', status: 'AVAILABLE', publicationId: 1, createdAt: '', updatedAt: '' }],
+        },
+      },
+    },
+    mocks[2],
+  ]
+  render(
+    <MockedProvider mocks={freshMocks} cache={cache}>
+      <LoanForm />
+    </MockedProvider>,
+  )
+
+  fireEvent.change(screen.getByPlaceholderText(/buscar livro/i), { target: { value: 'clean' } })
+  await waitFor(() => expect(screen.getByText('Clean Code')).toBeInTheDocument())
+  fireEvent.click(screen.getByText('Clean Code'))
+  await waitFor(() => expect(screen.getByText(/CC-02/)).toBeInTheDocument())
+  expect(screen.queryByText(/CC-01/)).not.toBeInTheDocument()
 })
