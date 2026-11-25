@@ -107,7 +107,7 @@ export function UserForm(props: Props = {}) {
         await updateUser({
           variables: {
             id: props.user.id,
-            input: { cpf, matricula, fullName, username, email, role, phone: phone || undefined },
+            input: { cpf, matricula, fullName, username, email, role, phone: phone || null },
           },
         })
       } else {
