@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { BookOpen, User, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 import { site } from '@/lib/site'
 
@@ -27,19 +27,22 @@ function getEntityType(): string | null {
   return decodeJwtPayload(token)?.entityType ?? null
 }
 
+// The cookie only changes on login/logout; route changes re-render and re-read
+// the snapshot, and logout notifies explicitly for same-route cases.
+const listeners = new Set<() => void>()
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
 export default function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [entityType, setEntityType] = useState<string | null>(getEntityType)
-
-  // Re-read the auth cookie when the route changes, adjusting state during
-  // render (the React-endorsed alternative to setState inside an effect).
-  const [lastPathname, setLastPathname] = useState(pathname)
-  if (lastPathname !== pathname) {
-    setLastPathname(pathname)
-    setEntityType(getEntityType())
-  }
+  // Server snapshot is null so SSR and the first client render match.
+  const entityType = useSyncExternalStore(subscribe, getEntityType, () => null)
 
   const isLoggedIn = entityType !== null
   const visibleNavLinks = navLinks.filter(
@@ -52,7 +55,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
-    setEntityType(null)
+    listeners.forEach((l) => l())
     router.push('/')
     router.refresh()
   }
