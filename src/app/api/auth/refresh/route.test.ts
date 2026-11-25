@@ -108,4 +108,26 @@ describe('/api/auth/refresh', () => {
       expect(res.status).toBe(401)
     })
   })
+
+  describe('when the API is unavailable', () => {
+    it('POST answers 502 JSON instead of throwing', async () => {
+      global.fetch = vi.fn().mockRejectedValue(new TypeError('fetch failed'))
+
+      const res = await POST(makeRequest('POST', '', 'old.refresh'))
+
+      expect(res.status).toBe(502)
+      expect(((await res.json()) as { error: string }).error).toMatch(/indisponível/)
+    })
+
+    it('GET redirects to login and keeps the refresh cookie', async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+      } as Response)
+
+      const res = await GET(makeRequest('GET', '?redirect=%2Foperator', 'old.refresh'))
+
+      expect(location(res).path).toBe('/login?redirect=%2Foperator')
+      expect(res.headers.getSetCookie()).toEqual([])
+    })
+  })
 })
