@@ -37,7 +37,7 @@ export default async function CopiesPage({
         <AddCopyForm publicationId={pubId} />
       </div>
       <div className="bg-white rounded-xl border border-brown-200 overflow-hidden">
-        <CopyList copies={copies} publicationId={pubId} />
+        <CopyList copies={copies} />
       </div>
     </div>
   )
