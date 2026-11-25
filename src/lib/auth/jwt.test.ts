@@ -36,4 +36,19 @@ describe('resolveLoginRedirect', () => {
     expect(resolveLoginRedirect('user', null, false)).toBe('/minha-area')
     expect(resolveLoginRedirect('operator', null)).toBe('/operator')
   })
+
+  it.each([
+    'javascript:alert(1)',
+    'JaVaScRiPt:alert(1)',
+    '//evil.com',
+    '/\\evil.com',
+    'https://evil.com/x',
+    '/\t/evil.com',
+  ])('falls back to home for unsafe redirect %j', (redirect) => {
+    expect(resolveLoginRedirect('user', redirect)).toBe('/minha-area')
+  })
+
+  it('keeps query and hash of same-origin paths', () => {
+    expect(resolveLoginRedirect('user', '/catalogo/5?x=1#a')).toBe('/catalogo/5?x=1#a')
+  })
 })
