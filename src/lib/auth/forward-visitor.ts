@@ -5,8 +5,9 @@
  * address anyone could claim is worse than none at all.
  *
  * Without a secret nothing is sent: the API then limits by connection
- * address, which for these calls is this server. See INTERNAL_PROXY_SECRET
- * on both sides.
+ * address, which for these calls is this server. Production refuses to boot
+ * without it (src/instrumentation.ts); this fallback is for local use. See
+ * INTERNAL_PROXY_SECRET on both sides.
  *
  * The address comes only from a source we trust, by deploy:
  * - On Vercel (VERCEL set): the first entry of x-vercel-forwarded-for.
