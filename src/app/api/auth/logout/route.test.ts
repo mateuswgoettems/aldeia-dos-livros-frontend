@@ -2,11 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import { POST } from './route'
 
-function makeRequest(withToken = true) {
+function makeRequest(withToken = true, withRefresh = false) {
   const req = new NextRequest('http://localhost:3000/api/auth/logout', {
     method: 'POST',
   })
   if (withToken) req.cookies.set('access_token', 'access.jwt.token')
+  if (withRefresh) req.cookies.set('refresh_token', 'old.refresh')
   return req
 }
 
@@ -42,7 +43,10 @@ describe('POST /api/auth/logout', () => {
     )
     expect(
       cookies.find((cookie) => cookie.startsWith('refresh_token=')),
-    ).toContain('Path=/api/auth/refresh')
+    ).toContain('Path=/api/auth')
+    expect(cookies).toContainEqual(
+      expect.stringMatching(/^refresh_token=;.*Path=\/api\/auth\/refresh/),
+    )
     expect(
       cookies.find((cookie) => cookie.startsWith('access_token=')),
     ).toContain('Path=/')
@@ -54,7 +58,46 @@ describe('POST /api/auth/logout', () => {
     const res = await POST(makeRequest())
 
     expect(res.status).toBe(200)
-    expect(res.headers.getSetCookie()).toHaveLength(2)
+    expect(res.headers.getSetCookie()).toHaveLength(3)
+  })
+
+  it('refreshes then revokes when only the refresh cookie is present', async () => {
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        json: () =>
+          Promise.resolve({
+            data: { refreshToken: { accessToken: 'new.access', refreshToken: 'new.refresh' } },
+          }),
+      } as Response)
+      .mockResolvedValueOnce({ json: () => Promise.resolve({ data: { logout: true } }) } as Response)
+
+    await POST(makeRequest(false, true))
+
+    const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls as [string, RequestInit][]
+    expect(calls).toHaveLength(2)
+    const refreshBody = JSON.parse(calls[0][1].body as string)
+    expect(refreshBody.query).toContain('refreshToken')
+    expect(refreshBody.variables).toEqual({ token: 'old.refresh' })
+    expect((calls[1][1].headers as Record<string, string>).Authorization).toBe('Bearer new.access')
+    expect(calls[1][1].body as string).toContain('logout')
+  })
+
+  it('does not refresh when the access token is present', async () => {
+    await POST(makeRequest(true, true))
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('still clears the cookies when the refresh fails', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      json: () => Promise.resolve({ errors: [{ message: 'bad' }] }),
+    } as Response)
+
+    const res = await POST(makeRequest(false, true))
+
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(res.status).toBe(200)
+    expect(res.headers.getSetCookie()).toHaveLength(3)
   })
 
   it('skips the API call when there is no session cookie', async () => {
@@ -72,6 +115,6 @@ describe('POST /api/auth/logout', () => {
     const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
     expect(init.signal).toBeInstanceOf(AbortSignal)
     expect(res.status).toBe(200)
-    expect(res.headers.getSetCookie()).toHaveLength(2)
+    expect(res.headers.getSetCookie()).toHaveLength(3)
   })
 })

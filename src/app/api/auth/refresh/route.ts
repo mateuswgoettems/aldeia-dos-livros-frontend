@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { graphqlFetch } from '@/lib/auth/graphql-fetch'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
-const REFRESH_COOKIE_PATH = '/api/auth/refresh'
+const REFRESH_COOKIE_PATH = '/api/auth'
 
 const REFRESH_MUTATION = `
   mutation RefreshToken($token: String!) {
