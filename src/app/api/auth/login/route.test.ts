@@ -114,4 +114,22 @@ describe('POST /api/auth/login', () => {
     expect(await res.json()).toEqual({ error: 'Requisição inválida.' })
     expect(global.fetch).not.toHaveBeenCalled()
   })
+
+  it.each([
+    ['text/plain content-type', { 'content-type': 'text/plain' }],
+    [
+      'foreign origin',
+      { 'content-type': 'application/json', origin: 'https://evil.example' },
+    ],
+  ])('rejects cross-site requests (%s) with 403 and no upstream call', async (_n, headers) => {
+    const res = await POST(
+      new NextRequest('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ email: 'a@b.com', password: 'x' }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(global.fetch).not.toHaveBeenCalled()
+  })
 })

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectCrossSite } from '@/lib/auth/same-origin'
 import { graphqlFetch } from '@/lib/auth/graphql-fetch'
 import { describeAuthError } from '@/lib/auth/error-messages'
 
@@ -17,6 +18,9 @@ const LOGIN_MUTATION = `
 `
 
 export async function POST(req: NextRequest) {
+  const blocked = rejectCrossSite(req, { requireJson: true })
+  if (blocked) return blocked
+
   const body = (await req.json().catch(() => null)) as {
     email: string
     password: string
