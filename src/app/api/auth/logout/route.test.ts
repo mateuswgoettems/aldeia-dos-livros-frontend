@@ -63,4 +63,15 @@ describe('POST /api/auth/logout', () => {
     expect(global.fetch).not.toHaveBeenCalled()
     expect(res.status).toBe(200)
   })
+
+  it('bounds the API call with a timeout and still clears the cookies when it fires', async () => {
+    global.fetch = vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError'))
+
+    const res = await POST(makeRequest())
+
+    const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
+    expect(init.signal).toBeInstanceOf(AbortSignal)
+    expect(res.status).toBe(200)
+    expect(res.headers.getSetCookie()).toHaveLength(2)
+  })
 })
