@@ -1,67 +1,116 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { visitorHeaders } from './forward-visitor'
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { visitorHeaders } from "./forward-visitor";
 
 function request(headers: Record<string, string>) {
-  return new Request('http://localhost:3000/api/auth/login', { headers })
+  return new Request("http://localhost:3000/api/auth/login", { headers });
 }
 
-describe('visitorHeaders', () => {
-  const originalSecret = process.env.INTERNAL_PROXY_SECRET
+describe("visitorHeaders", () => {
+  const keys = [
+    "INTERNAL_PROXY_SECRET",
+    "VERCEL",
+    "TRUSTED_PROXY_HOPS",
+  ] as const;
+  const originals = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
 
   beforeEach(() => {
-    process.env.INTERNAL_PROXY_SECRET = 'shared-with-the-api'
-  })
+    delete process.env.VERCEL;
+    delete process.env.TRUSTED_PROXY_HOPS;
+    process.env.INTERNAL_PROXY_SECRET = "shared-with-the-api";
+  });
 
   afterEach(() => {
-    if (originalSecret === undefined) delete process.env.INTERNAL_PROXY_SECRET
-    else process.env.INTERNAL_PROXY_SECRET = originalSecret
-  })
+    for (const k of keys) {
+      if (originals[k] === undefined) delete process.env[k];
+      else process.env[k] = originals[k];
+    }
+  });
 
-  it('forwards the visitor address with the secret that vouches for it', () => {
-    const headers = visitorHeaders(request({ 'x-forwarded-for': '203.0.113.9' }))
+  it("sends no address when no proxy is trusted, even with a client-supplied XFF", () => {
+    delete process.env.TRUSTED_PROXY_HOPS;
 
-    expect(headers).toEqual({
-      'x-internal-secret': 'shared-with-the-api',
-      'x-client-ip': '203.0.113.9',
-    })
-  })
+    expect(visitorHeaders(request({ "x-forwarded-for": "1.2.3.4" }))).toEqual({
+      "x-internal-secret": "shared-with-the-api",
+    });
+  });
 
-  it('takes the entry the nearest proxy wrote, not the one the caller sent', () => {
-    // A caller can put anything on the left of X-Forwarded-For. Trusting it
-    // would let them claim a fresh address per request — with this server's
-    // secret vouching for the lie — and never reach any limit.
+  it.each(["0", "abc", "-1", "1.5"])(
+    "sends no address for TRUSTED_PROXY_HOPS=%s",
+    (v) => {
+      process.env.TRUSTED_PROXY_HOPS = v;
+
+      expect(
+        visitorHeaders(request({ "x-forwarded-for": "1.2.3.4" }))[
+          "x-client-ip"
+        ],
+      ).toBeUndefined();
+    },
+  );
+
+  it("uses x-vercel-forwarded-for on Vercel and ignores spoofed headers", () => {
+    process.env.VERCEL = "1";
+    process.env.TRUSTED_PROXY_HOPS = "1";
+
     const headers = visitorHeaders(
-      request({ 'x-forwarded-for': '1.2.3.4, 203.0.113.9' }),
-    )
+      request({
+        "x-vercel-forwarded-for": " 203.0.113.9 , 10.0.0.1",
+        "x-forwarded-for": "1.2.3.4",
+        "x-real-ip": "5.6.7.8",
+      }),
+    );
 
-    expect(headers['x-client-ip']).toBe('203.0.113.9')
-  })
+    expect(headers["x-client-ip"]).toBe("203.0.113.9");
+  });
 
-  it('uses the only entry when the platform replaced the header', () => {
-    const headers = visitorHeaders(request({ 'x-forwarded-for': '203.0.113.9' }))
+  it("takes the rightmost entry with one trusted hop", () => {
+    process.env.TRUSTED_PROXY_HOPS = "1";
 
-    expect(headers['x-client-ip']).toBe('203.0.113.9')
-  })
+    const headers = visitorHeaders(
+      request({ "x-forwarded-for": "1.2.3.4, 203.0.113.9" }),
+    );
 
-  it('falls back to x-real-ip', () => {
-    const headers = visitorHeaders(request({ 'x-real-ip': '198.51.100.4' }))
+    expect(headers["x-client-ip"]).toBe("203.0.113.9");
+  });
 
-    expect(headers['x-client-ip']).toBe('198.51.100.4')
-  })
+  it("takes the Nth entry from the right with N trusted hops", () => {
+    process.env.TRUSTED_PROXY_HOPS = "2";
 
-  it('sends nothing at all when no secret is configured', () => {
-    delete process.env.INTERNAL_PROXY_SECRET
+    const headers = visitorHeaders(
+      request({ "x-forwarded-for": "a, visitor, edge" }),
+    );
 
-    expect(visitorHeaders(request({ 'x-forwarded-for': '203.0.113.9' }))).toEqual(
-      {},
-    )
-  })
+    expect(headers["x-client-ip"]).toBe("visitor");
+  });
 
-  it('sends the secret without an address when the address is unknown', () => {
+  it("sends no address with fewer entries than hops", () => {
+    process.env.TRUSTED_PROXY_HOPS = "3";
+
+    expect(
+      visitorHeaders(request({ "x-forwarded-for": "a, b" }))["x-client-ip"],
+    ).toBeUndefined();
+  });
+
+  it("never uses x-real-ip", () => {
+    process.env.TRUSTED_PROXY_HOPS = "1";
+
+    expect(
+      visitorHeaders(request({ "x-real-ip": "198.51.100.4" }))["x-client-ip"],
+    ).toBeUndefined();
+  });
+
+  it("sends nothing at all when no secret is configured", () => {
+    delete process.env.INTERNAL_PROXY_SECRET;
+
+    expect(
+      visitorHeaders(request({ "x-forwarded-for": "203.0.113.9" })),
+    ).toEqual({});
+  });
+
+  it("sends the secret without an address when the address is unknown", () => {
     // The API reads this as "cannot attribute" and skips limiting, rather
     // than counting this server as the visitor.
     expect(visitorHeaders(request({}))).toEqual({
-      'x-internal-secret': 'shared-with-the-api',
-    })
-  })
-})
+      "x-internal-secret": "shared-with-the-api",
+    });
+  });
+});
