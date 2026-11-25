@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
   })
 
   res.cookies.set('refresh_token', refreshToken, {
-    path: '/api/auth/refresh',
+    path: '/api/auth',
     httpOnly: true,
     secure: IS_PROD,
     sameSite: 'strict',

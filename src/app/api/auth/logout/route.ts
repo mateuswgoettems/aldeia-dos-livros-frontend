@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { UPSTREAM_TIMEOUT_MS } from '@/lib/auth/graphql-fetch'
+import { visitorHeaders } from '@/lib/auth/forward-visitor'
 
 const GRAPHQL_URL =
   process.env.GRAPHQL_INTERNAL_URL ??
@@ -8,15 +9,40 @@ const GRAPHQL_URL =
 
 const LOGOUT_MUTATION = `mutation Logout { logout }`
 
+const REFRESH_MUTATION = `
+  mutation RefreshToken($token: String!) {
+    refreshToken(token: $token) {
+      accessToken
+      refreshToken
+    }
+  }
+`
+
 export async function POST(req: NextRequest) {
-  const token = req.cookies.get('access_token')?.value
+  let token = req.cookies.get('access_token')?.value
+  const refreshToken = req.cookies.get('refresh_token')?.value
 
   // Dropping the cookies only makes the browser forget the tokens; the
   // mutation is what stops them from working. Failures are swallowed: an
   // expired session and an unreachable API both end the same way, with the
   // user signed out locally.
-  if (token) {
-    try {
+  try {
+    // The access token lives 15 min; the refresh keeps the same session id,
+    // so renewing first lets the logout revoke the session.
+    if (!token && refreshToken) {
+      const res = await fetch(GRAPHQL_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...visitorHeaders(req) },
+        body: JSON.stringify({
+          query: REFRESH_MUTATION,
+          variables: { token: refreshToken },
+        }),
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      })
+      const json = await res.json()
+      token = json?.data?.refreshToken?.accessToken
+    }
+    if (token) {
       await fetch(GRAPHQL_URL, {
         method: 'POST',
         headers: {
@@ -26,15 +52,16 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify({ query: LOGOUT_MUTATION }),
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       })
-    } catch {
-      // Nothing to do: the cookies go either way.
     }
+  } catch {
+    // Nothing to do: the cookies go either way.
   }
 
   const res = NextResponse.json({ ok: true })
   res.cookies.delete({ name: 'access_token', path: '/' })
-  // The refresh cookie is written to this path, and a deletion only matches a
-  // cookie with the same path — without it the browser kept the cookie.
-  res.cookies.delete({ name: 'refresh_token', path: '/api/auth/refresh' })
+  // A deletion only matches a cookie with the same path.
+  res.cookies.delete({ name: 'refresh_token', path: '/api/auth' })
+  // Legacy path of existing browsers; remove 7 days after deploy.
+  res.headers.append('Set-Cookie', 'refresh_token=; Path=/api/auth/refresh; Max-Age=0')
   return res
 }
