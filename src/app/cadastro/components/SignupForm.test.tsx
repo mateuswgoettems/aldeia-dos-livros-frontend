@@ -92,4 +92,34 @@ describe('SignupForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/already in use/)
     expect(assignMock).not.toHaveBeenCalled()
   })
+
+  it('shows a fallback message when the error body is not JSON', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+    } as Response)
+
+    const user = userEvent.setup()
+    render(<SignupForm />)
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: /criar conta/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível criar a conta')
+    await waitFor(() => expect(screen.getByRole('button', { name: /criar conta/i })).not.toBeDisabled())
+    expect(assignMock).not.toHaveBeenCalled()
+  })
+
+  it('shows a connection message when the request fails', async () => {
+    global.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+
+    const user = userEvent.setup()
+    render(<SignupForm />)
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: /criar conta/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível conectar')
+    await waitFor(() => expect(screen.getByRole('button', { name: /criar conta/i })).not.toBeDisabled())
+    expect(assignMock).not.toHaveBeenCalled()
+  })
 })

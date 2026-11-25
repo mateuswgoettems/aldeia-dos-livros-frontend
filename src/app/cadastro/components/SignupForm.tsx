@@ -20,21 +20,27 @@ export function SignupForm() {
 
   const onSubmit = async (values: SignupFormData) => {
     setServerError(null)
-    const res = await fetch('/api/auth/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        cpf: values.cpf,
-        fullName: values.fullName,
-        username: values.username,
-        email: values.email,
-        password: values.password,
-        phone: values.phone || undefined,
-      }),
-    })
+    let res: Response
+    try {
+      res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cpf: values.cpf,
+          fullName: values.fullName,
+          username: values.username,
+          email: values.email,
+          password: values.password,
+          phone: values.phone || undefined,
+        }),
+      })
+    } catch {
+      setServerError('Não foi possível conectar. Tente novamente.')
+      return
+    }
 
     if (!res.ok) {
-      const data = (await res.json()) as { error: string }
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
       setServerError(data.error ?? 'Não foi possível criar a conta')
       return
     }

@@ -134,4 +134,28 @@ describe('ChangePasswordForm', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(assignMock).not.toHaveBeenCalled()
   })
+
+  it('shows a fallback message when the error body is not JSON', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+    } as Response)
+
+    await submitValidForm()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível alterar a senha')
+    await waitFor(() => expect(screen.getByRole('button', { name: /salvar/i })).not.toBeDisabled())
+    expect(assignMock).not.toHaveBeenCalled()
+  })
+
+  it('shows a connection message when the request fails', async () => {
+    global.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await submitValidForm()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível conectar')
+    await waitFor(() => expect(screen.getByRole('button', { name: /salvar/i })).not.toBeDisabled())
+    expect(assignMock).not.toHaveBeenCalled()
+  })
 })

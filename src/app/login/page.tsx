@@ -32,14 +32,20 @@ function LoginForm() {
 
   const onSubmit = async (values: FormValues) => {
     setServerError(null)
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    })
+    let res: Response
+    try {
+      res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      })
+    } catch {
+      setServerError('Não foi possível conectar. Tente novamente.')
+      return
+    }
 
     if (!res.ok) {
-      const data = (await res.json()) as { error: string }
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
       setServerError(data.error ?? 'Não foi possível entrar. Verifique seus dados.')
       return
     }
