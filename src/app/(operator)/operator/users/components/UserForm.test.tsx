@@ -13,8 +13,10 @@ vi.mock('@apollo/client', async (importOriginal) => {
   }
 })
 
+const pushMock = vi.fn()
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push: pushMock, refresh: vi.fn(), back: vi.fn() }),
 }))
 
 async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
@@ -28,10 +30,24 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
 describe('UserForm', () => {
   beforeEach(() => {
     mutateMock.mockClear()
+    pushMock.mockClear()
   })
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('shows the error and stays put when the mutation rejects', async () => {
+    mutateMock.mockRejectedValueOnce(new Error('Email already in use'))
+    const user = userEvent.setup()
+    render(<UserForm />)
+
+    await fillRequiredFields(user)
+    await user.type(screen.getByLabelText('Password'), 'Manual@123')
+    await user.click(screen.getByRole('button', { name: /create user/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email already in use')
+    expect(pushMock).not.toHaveBeenCalled()
   })
 
   it('renders all fields', () => {

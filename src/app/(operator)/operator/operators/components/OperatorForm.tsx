@@ -63,7 +63,7 @@ export function OperatorForm(props: Props) {
   })
 
   const form = (isEdit ? editForm : createForm) as typeof editForm
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = form
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = form
 
   const [createOperator] = useMutation(CreateOperatorDocument, {
     refetchQueries: [{ query: OperatorsDocument }],
@@ -76,26 +76,34 @@ export function OperatorForm(props: Props) {
   })
 
   const onSubmit = async (values: CreateFormData | EditFormData) => {
-    if (isEdit) {
-      const input: Record<string, string> = {}
-      if (values.fullName) input.fullName = values.fullName
-      if (values.username) input.username = values.username
-      if (values.email) input.email = values.email
-      if (values.password) input.password = values.password
-      await updateOperator({ variables: { id: props.operator.id, input } })
-    } else {
-      await createOperator({ variables: { input: values as CreateFormData } })
+    try {
+      if (isEdit) {
+        const input: Record<string, string> = {}
+        if (values.fullName) input.fullName = values.fullName
+        if (values.username) input.username = values.username
+        if (values.email) input.email = values.email
+        if (values.password) input.password = values.password
+        await updateOperator({ variables: { id: props.operator.id, input } })
+      } else {
+        await createOperator({ variables: { input: values as CreateFormData } })
+      }
+      router.push('/operator/operators')
+      router.refresh()
+    } catch (err) {
+      setError('root', { message: err instanceof Error ? err.message : 'Something went wrong. Please try again.' })
     }
-    router.push('/operator/operators')
-    router.refresh()
   }
 
   const handleDelete = async () => {
     if (!isEdit) return
     if (!confirm(`Remove operator "${props.operator.fullName}"? This cannot be undone.`)) return
-    await removeOperator({ variables: { id: props.operator.id } })
-    router.push('/operator/operators')
-    router.refresh()
+    try {
+      await removeOperator({ variables: { id: props.operator.id } })
+      router.push('/operator/operators')
+      router.refresh()
+    } catch (err) {
+      setError('root', { message: err instanceof Error ? err.message : 'Something went wrong. Please try again.' })
+    }
   }
 
   return (
@@ -123,6 +131,10 @@ export function OperatorForm(props: Props) {
         <Input {...register('password')} type="password" placeholder="••••••••" />
         {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password.message}</p>}
       </div>
+
+      {errors.root && (
+        <p role="alert" className="text-sm text-red-500">{errors.root.message}</p>
+      )}
 
       <div className="flex items-center gap-3 pt-2">
         <Button type="submit" disabled={isSubmitting}>
