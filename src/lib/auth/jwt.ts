@@ -29,7 +29,8 @@ const HOME_BY_ENTITY: Record<string, string> = {
  * Picks the post-login landing page. A provisional password forces
  * /alterar-senha regardless of anything else; otherwise a `redirect` query
  * param wins unless it points to an area the entity cannot access (which
- * would bounce straight back to login).
+ * would bounce straight back to login). The redirect must be a same-origin
+ * path; anything else (other origins, javascript: URLs) falls back to home.
  */
 export function resolveLoginRedirect(
   entityType: string,
@@ -39,7 +40,16 @@ export function resolveLoginRedirect(
   if (mustChangePassword) return '/alterar-senha'
   const home = HOME_BY_ENTITY[entityType] ?? '/'
   if (!redirect) return home
-  if (entityType !== 'operator' && redirect.startsWith('/operator')) return home
-  if (entityType !== 'user' && redirect.startsWith('/minha-area')) return home
-  return redirect
+  // Fixed dummy base keeps this pure; parsing also normalizes tricks like /\t/evil.com
+  const base = 'http://localhost'
+  let url: URL
+  try {
+    url = new URL(redirect, base)
+  } catch {
+    return home
+  }
+  if (url.origin !== new URL(base).origin) return home
+  if (entityType !== 'operator' && url.pathname.startsWith('/operator')) return home
+  if (entityType !== 'user' && url.pathname.startsWith('/minha-area')) return home
+  return url.pathname + url.search + url.hash
 }
