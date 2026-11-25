@@ -28,7 +28,6 @@ export const metadata: Metadata = {
     title: site.name,
     description: site.description,
   },
-  alternates: { canonical: '/' },
 }
 
 export default function RootLayout({
