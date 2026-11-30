@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { site } from '@/lib/site'
+import { graphqlServerUrl } from '@/lib/env'
 import {
   catalogEntries,
   fetchCatalogPublications,
@@ -10,8 +11,12 @@ import {
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const endpoint =
-    process.env.GRAPHQL_INTERNAL_URL ?? process.env.NEXT_PUBLIC_GRAPHQL_URL
+  let endpoint: string | undefined
+  try {
+    endpoint = graphqlServerUrl()
+  } catch {
+    // A missing URL already stops the server at boot; the sitemap keeps its static entries.
+  }
 
   // Deliberately a plain fetch rather than the Apollo helper: that one reads
   // the visitor's cookie, which would make this render per request and carry

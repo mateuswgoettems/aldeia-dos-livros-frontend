@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next'
+import { PHASE_PRODUCTION_BUILD } from 'next/constants'
 import path from 'path'
+import { assertPublicGraphqlUrl } from './src/lib/env'
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -54,4 +56,8 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+// Only at build: the value is inlined into the bundle, so `next start` does not need it.
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) assertPublicGraphqlUrl()
+  return nextConfig
+}

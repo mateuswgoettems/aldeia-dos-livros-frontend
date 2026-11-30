@@ -32,6 +32,7 @@ describe('POST /api/auth/login', () => {
 
   afterEach(() => {
     global.fetch = originalFetch
+    vi.unstubAllEnvs()
   })
 
   it('returns entityType and role so the client can pick the landing page', async () => {
@@ -99,6 +100,15 @@ describe('POST /api/auth/login', () => {
       const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
       expect(init.signal).toBeInstanceOf(AbortSignal)
     })
+  })
+
+  it('falls back to the public URL when GRAPHQL_INTERNAL_URL is empty', async () => {
+    vi.stubEnv('GRAPHQL_INTERNAL_URL', '')
+    vi.stubEnv('NEXT_PUBLIC_GRAPHQL_URL', 'http://api/graphql')
+
+    await POST(makeLoginRequest())
+
+    expect((global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('http://api/graphql')
   })
 
   it('answers 400 JSON for a malformed request body', async () => {

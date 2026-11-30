@@ -1,5 +1,8 @@
-import { assertProductionEnv } from '@/lib/env'
+import { assertProductionEnv, graphqlServerUrl } from '@/lib/env'
 
 export function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') assertProductionEnv()
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    assertProductionEnv()
+    graphqlServerUrl()
+  }
 }
