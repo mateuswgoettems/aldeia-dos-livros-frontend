@@ -35,6 +35,9 @@ jobs:
         run: yarn test
 
       - name: Build
+        env:
+          # next build fails without it; the secret points at the demo API.
+          NEXT_PUBLIC_GRAPHQL_URL: ${{ secrets.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:3000/graphql' }}
         run: yarn build
 
   codegen-drift:

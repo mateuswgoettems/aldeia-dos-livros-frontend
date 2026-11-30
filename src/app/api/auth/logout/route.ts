@@ -2,11 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { rejectCrossSite } from '@/lib/auth/same-origin'
 import { UPSTREAM_TIMEOUT_MS } from '@/lib/auth/graphql-fetch'
 import { visitorHeaders } from '@/lib/auth/forward-visitor'
-
-const GRAPHQL_URL =
-  process.env.GRAPHQL_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-  ''
+import { graphqlServerUrl } from '@/lib/env'
 
 const LOGOUT_MUTATION = `mutation Logout { logout }`
 
@@ -31,10 +27,11 @@ export async function POST(req: NextRequest) {
   // expired session and an unreachable API both end the same way, with the
   // user signed out locally.
   try {
+    const url = graphqlServerUrl()
     // The access token lives 15 min; the refresh keeps the same session id,
     // so renewing first lets the logout revoke the session.
     if (!token && refreshToken) {
-      const res = await fetch(GRAPHQL_URL, {
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...visitorHeaders(req) },
         body: JSON.stringify({
@@ -47,7 +44,7 @@ export async function POST(req: NextRequest) {
       token = json?.data?.refreshToken?.accessToken
     }
     if (token) {
-      await fetch(GRAPHQL_URL, {
+      await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

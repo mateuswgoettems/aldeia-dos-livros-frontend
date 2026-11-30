@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { visitorHeaders } from '@/lib/auth/forward-visitor'
-
-const GRAPHQL_URL =
-  process.env.GRAPHQL_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-  ''
+import { graphqlServerUrl } from '@/lib/env'
 
 export const UPSTREAM_TIMEOUT_MS = 10_000
 const UNAVAILABLE = 'Serviço indisponível no momento. Tente novamente em instantes.'
@@ -20,7 +16,7 @@ export async function graphqlFetch<T>(
   token?: string,
 ): Promise<T | NextResponse> {
   try {
-    const res = await fetch(GRAPHQL_URL, {
+    const res = await fetch(graphqlServerUrl(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

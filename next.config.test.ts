@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 async function load(env: Record<string, string | undefined>) {
   vi.resetModules()
   for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v as string)
-  const config = (await import('./next.config')).default
+  const config = (await import('./next.config')).default('phase-development-server')
   const [entry] = await config.headers!()
   const h = Object.fromEntries(entry.headers.map((x) => [x.key, x.value]))
   return { config, entry, h }
@@ -51,5 +51,15 @@ describe('next.config security headers', () => {
       const { h } = await load({ NODE_ENV: 'production', NEXT_PUBLIC_GRAPHQL_URL: url })
       expect(h['Content-Security-Policy']).toContain("connect-src 'self';")
     }
+  })
+})
+
+describe('next.config build check', () => {
+  it('fails the build without a valid NEXT_PUBLIC_GRAPHQL_URL', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_GRAPHQL_URL', '')
+    const config = (await import('./next.config')).default
+    expect(() => config('phase-production-build')).toThrow(/NEXT_PUBLIC_GRAPHQL_URL/)
+    expect(() => config('phase-production-server')).not.toThrow()
   })
 })
