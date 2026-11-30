@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rejectCrossSite } from '@/lib/auth/same-origin'
 import { graphqlFetch } from '@/lib/auth/graphql-fetch'
+import { publicOrigin } from '@/lib/auth/public-origin'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
 const REFRESH_COOKIE_PATH = '/api/auth'
@@ -81,8 +82,11 @@ export async function POST(req: NextRequest) {
 // expired: the refresh cookie is only sent to this path, so the proxy cannot
 // see it. Renews the session and bounces back, or falls back to /login.
 export async function GET(req: NextRequest) {
-  const redirect = sanitizeRedirect(req.nextUrl.searchParams.get('redirect'), req.url)
-  const loginUrl = new URL('/login', req.url)
+  // Not req.url: behind a proxy that is the bind address, and the redirect
+  // would send the visitor to their own machine.
+  const base = publicOrigin(req)
+  const redirect = sanitizeRedirect(req.nextUrl.searchParams.get('redirect'), base)
+  const loginUrl = new URL('/login', base)
   loginUrl.searchParams.set('redirect', redirect)
 
   const refreshToken = req.cookies.get('refresh_token')?.value
@@ -98,7 +102,7 @@ export async function GET(req: NextRequest) {
     return res
   }
 
-  const res = NextResponse.redirect(new URL(redirect, req.url))
+  const res = NextResponse.redirect(new URL(redirect, base))
   setAuthCookies(res, tokens)
   return res
 }

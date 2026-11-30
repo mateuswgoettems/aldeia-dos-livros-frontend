@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { rejectCrossSite } from "./same-origin";
 
@@ -50,5 +50,31 @@ describe("rejectCrossSite", () => {
   });
   it("passes with no content-type when JSON is not required", () => {
     expect(rejectCrossSite(req({}), { requireJson: false })).toBeNull();
+  });
+
+  describe("behind a reverse proxy", () => {
+    // `next start` builds the request URL from its bind address, not the Host.
+    const proxied = (origin: string) =>
+      new NextRequest("https://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: { origin, "content-type": "application/json" },
+      });
+
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("passes the site's own Origin", () => {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://biblioteca.example");
+      expect(rejectCrossSite(proxied("https://biblioteca.example"), json)).toBeNull();
+    });
+
+    it("rejects a foreign Origin", () => {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://biblioteca.example");
+      expect(rejectCrossSite(proxied("https://evil.example"), json)?.status).toBe(403);
+    });
+
+    it("rejects the bind address once the site URL is set", () => {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://biblioteca.example");
+      expect(rejectCrossSite(proxied("https://localhost:3000"), json)?.status).toBe(403);
+    });
   });
 });
