@@ -110,11 +110,7 @@ GitHub Actions:
 
 ## Deployment
 
-A standard `next build` / `next start` app.
-
-- The demo runs it on a single VM in Docker Compose behind nginx, next to the API.
-- The image is built with the `NEXT_PUBLIC_*` values as build arguments.
-- `NEXT_PUBLIC_APP_VERSION` carries the git commit, which is reported to Apollo Studio.
+A standard `next build` / `next start` app. When building a container image, pass the `NEXT_PUBLIC_*` values as build arguments, since they are fixed at build time. Setting `NEXT_PUBLIC_APP_VERSION` to the git commit lets Apollo Studio tell builds apart.
 
 ## Project layout
 
