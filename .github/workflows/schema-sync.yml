@@ -1,0 +1,79 @@
+name: Schema sync
+
+# Pulls the backend schema from GraphOS (@dev), regenerates the types and
+# opens (or updates) a PR to dev when anything changed. The backend's Schema
+# workflow triggers it after publishing @dev; it can also be run by hand.
+#
+# The PR is opened with FRONTEND_SYNC_TOKEN, not GITHUB_TOKEN: PRs created
+# with GITHUB_TOKEN don't trigger workflows, and CI has to run on it. If the
+# new schema breaks an operation, CI fails on that PR and the fix goes there.
+
+on:
+  repository_dispatch:
+    types: [backend-schema-published]
+  workflow_dispatch:
+
+concurrency:
+  group: schema-sync
+  cancel-in-progress: false
+
+env:
+  APOLLO_GRAPH_REF: ${{ vars.APOLLO_GRAPH_REF || 'aldeia-dos-livros@dev' }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable corepack (yarn 4)
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Install Rover
+        run: |
+          curl -sSL https://rover.apollo.dev/nix/latest | sh
+          echo "$HOME/.rover/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch schema and regenerate types
+        env:
+          APOLLO_KEY: ${{ secrets.APOLLO_KEY }}
+        run: |
+          rover graph fetch "$APOLLO_GRAPH_REF" > schema.graphql
+          yarn codegen
+
+      - name: Describe the change
+        id: describe
+        env:
+          BACKEND_SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          if [ -n "$BACKEND_SHA" ]; then
+            echo "origin=Published by backend commit \`${BACKEND_SHA:0:7}\`." >> "$GITHUB_OUTPUT"
+          else
+            echo "origin=Run by hand." >> "$GITHUB_OUTPUT"
+          fi
+
+      # Pinned by commit SHA (v8.1.3).
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
+        with:
+          token: ${{ secrets.FRONTEND_SYNC_TOKEN }}
+          base: dev
+          branch: chore/sync-graphql-schema
+          delete-branch: true
+          add-paths: |
+            schema.graphql
+            src/gql/__generated__/**
+          commit-message: 'chore(gql): sync schema from GraphOS @dev'
+          title: 'chore(gql): sync schema from GraphOS @dev'
+          body: |
+            Schema fetched from `${{ env.APOLLO_GRAPH_REF }}`, with the types regenerated. ${{ steps.describe.outputs.origin }}
+
+            CI checks that the app still type-checks and builds against it. If it fails, push the fix to this branch.
