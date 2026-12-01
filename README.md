@@ -2,6 +2,8 @@
 
 Web app for a community library. Readers sign up, browse the catalog and follow their own loans. Operators run the library from a back office: the catalog and its copies, readers, other operators, and lending and receiving books. The interface is in Brazilian Portuguese.
 
+> **Demo project.** Aldeia dos Livros is a fictional library, made up to showcase this system. The name, readers and loans are invented, and it has no relation to any real library, shop or app.
+
 - **Live demo:** https://demo.app.aldeiadoslivros.propertylab.cc. Sign in as reader `ana@teste.aldeia.dev`, password `Test@123`.
 - **API:** [aldeia-dos-livros-backend](https://github.com/mateuswgoettems/aldeia-dos-livros-backend) (NestJS, GraphQL)
 

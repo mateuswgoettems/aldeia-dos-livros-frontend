@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookOpen, MapPin, Phone, Mail, Clock } from 'lucide-react'
+import { BookOpen, Info } from 'lucide-react'
 import { site } from '@/lib/site'
 
 export default function Footer() {
@@ -15,7 +15,7 @@ export default function Footer() {
   return (
     <footer className="bg-brown-900 text-brown-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand */}
           <div className="lg:col-span-1">
             <div className="flex items-center gap-2 mb-4">
@@ -47,47 +47,30 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Horários */}
+          {/* Sobre este projeto */}
           <div>
-            <h4 className="font-serif text-cream font-semibold mb-4">Horários</h4>
-            <ul className="space-y-2 text-sm">
-              {site.openingHours.map((hours) => (
-                <li key={hours} className="flex items-start gap-2">
-                  <Clock size={14} className="mt-0.5 text-terracotta shrink-0" />
-                  <span>{hours}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contato */}
-          <div>
-            <h4 className="font-serif text-cream font-semibold mb-4">Contato</h4>
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-start gap-2">
-                <MapPin size={14} className="mt-0.5 text-terracotta shrink-0" />
-                <span>
-                  {site.contact.address}
-                  <br />
-                  {site.contact.addressComplement}
-                </span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone size={14} className="text-terracotta shrink-0" />
-                <span>{site.contact.phone}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail size={14} className="text-terracotta shrink-0" />
-                <span>{site.contact.email}</span>
-              </li>
-            </ul>
+            <h4 className="font-serif text-cream font-semibold mb-4">Sobre este projeto</h4>
+            <p className="flex items-start gap-2 text-sm leading-relaxed">
+              <Info size={14} className="mt-1 text-terracotta shrink-0" />
+              <span>
+                {site.demo.about} Feito por{' '}
+                <a
+                  href={site.demo.authorUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-cream transition-colors"
+                >
+                  {site.demo.author}
+                </a>
+                .
+              </span>
+            </p>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-brown-800 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-brown-600">
           <p>
-            © {new Date().getFullYear()} {site.name}. Todos os direitos
-            reservados.
+            © {new Date().getFullYear()} {site.demo.author}. Projeto de demonstração.
           </p>
           <p>Feito com amor pela leitura ♥</p>
         </div>

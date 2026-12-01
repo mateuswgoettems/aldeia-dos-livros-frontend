@@ -56,9 +56,12 @@ describe('resolveSiteUrl', () => {
     // nothing else. A missing field here means a screen kept its own copy.
     expect(site.shortName).toBeTruthy()
     expect(site.tagline).toBeTruthy()
-    expect(site.contact.address).toBeTruthy()
-    expect(site.contact.phone).toBeTruthy()
-    expect(site.contact.email).toBeTruthy()
-    expect(site.openingHours.length).toBeGreaterThan(0)
+  })
+
+  it('says it is a demo and who made it', () => {
+    expect(site.demo.notice).toMatch(/demonstração/i)
+    expect(site.demo.about).toMatch(/fictícia/i)
+    expect(site.demo.author).toBeTruthy()
+    expect(() => new URL(site.demo.authorUrl)).not.toThrow()
   })
 })

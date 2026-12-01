@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import Navbar from '@/components/layout/Navbar'
+import DemoBanner from '@/components/layout/DemoBanner'
 import Footer from '@/components/layout/Footer'
 import { site } from '@/lib/site'
 
@@ -38,6 +39,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className="min-h-screen flex flex-col bg-cream">
+        <DemoBanner />
         <Navbar />
         <main className="flex-1">
           {children}
