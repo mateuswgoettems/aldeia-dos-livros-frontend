@@ -1,9 +1,64 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { LoansDocument } from '@/gql/__generated__/graphql'
+import { gql } from '@apollo/client'
 import { Badge } from '@/components/ui/Badge'
 import Link from 'next/link'
 import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import { Plus } from 'lucide-react'
+
+// LoansDocument omits copy.code — define inline to include it
+const LoansWithCodeDocument = gql`
+  query LoansWithCode($pagination: PaginationInput, $filter: LoanFilterInput) {
+    loans(pagination: $pagination, filter: $filter) {
+      items {
+        id
+        copyId
+        loanDateTime
+        expectedReturnDate
+        isOverdue
+        returnDate
+        user { id fullName }
+        copy { id code publicationId status }
+      }
+      total
+      page
+      totalPages
+    }
+  }
+`
+
+type LoanItem = {
+  id: number
+  copyId: number
+  loanDateTime: unknown
+  expectedReturnDate: unknown
+  isOverdue: boolean
+  returnDate?: unknown | null
+  user: { id: number; fullName: string } | null
+  copy: { id: number; code: string; publicationId: number; status: string } | null
+}
+
+// The server knows which loans are overdue; asking it beats reading a page of
+// active loans and filtering here, which missed the oldest ones — exactly the
+// overdue ones — as soon as there were more active loans than fit in a page.
+const OverdueLoansWithCodeDocument = gql`
+  query OverdueLoansWithCode {
+    overdueLoans {
+      id
+      copyId
+      loanDateTime
+      expectedReturnDate
+      isOverdue
+      returnDate
+      user { id fullName }
+      copy { id code publicationId status }
+    }
+  }
+`
+
+type LoansData = { loans: { items: LoanItem[]; total: number; page: number; totalPages: number } }
+
+type OverdueLoansData = { overdueLoans: LoanItem[] }
 
 interface SearchParams { page?: string; filter?: string }
 
@@ -17,15 +72,32 @@ export default async function LoansPage({
   const filter = params.filter
 
   const client = await getApolloClient()
-  const { data } = await client.query({
-    query: LoansDocument,
-    variables: {
-      pagination: { page, limit: 20 },
-      filter: filter === 'active' ? { status: 'ACTIVE' } : undefined,
-    },
-  })
 
-  const { items, total, totalPages } = data.loans
+  const isOverdueTab = filter === 'overdue'
+
+  let items: LoanItem[]
+  let total: number
+  let totalPages: number
+
+  if (isOverdueTab) {
+    const { data } = await client.query<OverdueLoansData>({
+      query: OverdueLoansWithCodeDocument,
+    })
+    items = data.overdueLoans
+    total = items.length
+    totalPages = 1
+  } else {
+    const { data } = await client.query<LoansData>({
+      query: LoansWithCodeDocument,
+      variables: {
+        pagination: { page, limit: 20 },
+        filter: filter === 'active' ? { status: 'ACTIVE' } : undefined,
+      },
+    })
+    items = data.loans.items
+    total = data.loans.total
+    totalPages = data.loans.totalPages
+  }
 
   return (
     <div className="p-8">
@@ -47,6 +119,7 @@ export default async function LoansPage({
         {[
           { label: 'Todos', value: '' },
           { label: 'Ativos', value: 'active' },
+          { label: 'Em atraso', value: 'overdue' },
         ].map(({ label, value }) => (
           <Link
             key={value}
@@ -78,15 +151,15 @@ export default async function LoansPage({
             {items.map((loan) => (
               <tr key={loan.id} className="hover:bg-cream">
                 <td className="px-4 py-3 text-brown-900">{loan.user?.fullName ?? '—'}</td>
-                <td className="px-4 py-3 text-brown-600">#{loan.copyId}</td>
+                <td className="px-4 py-3 font-mono text-brown-600">{loan.copy?.code ?? `#${loan.copyId}`}</td>
                 <td className="px-4 py-3 text-brown-600">
-                  {format(new Date(loan.loanDateTime as string), 'MMM dd, yyyy')}
+                  {format(new Date(loan.loanDateTime as string), 'dd/MM/yyyy', { locale: ptBR })}
                 </td>
                 <td className="px-4 py-3 text-brown-600">
-                  {format(new Date(loan.expectedReturnDate as string), 'MMM dd, yyyy')}
+                  {format(new Date(loan.expectedReturnDate as string), 'dd/MM/yyyy', { locale: ptBR })}
                 </td>
                 <td className="px-4 py-3">
-                  {loan.copy?.status === 'AVAILABLE' ? (
+                  {loan.returnDate != null ? (
                     <Badge variant="default">Devolvido</Badge>
                   ) : loan.isOverdue ? (
                     <Badge variant="error">Em atraso</Badge>
@@ -95,8 +168,11 @@ export default async function LoansPage({
                   )}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Link href={`/operator/loans/${loan.id}`} className="text-terracotta hover:underline">
-                    Ver
+                  <Link
+                    href={`/operator/loans/${loan.id}`}
+                    className="text-terracotta hover:underline text-sm font-medium"
+                  >
+                    {loan.returnDate != null ? 'Detalhes' : 'Devolver'}
                   </Link>
                 </td>
               </tr>

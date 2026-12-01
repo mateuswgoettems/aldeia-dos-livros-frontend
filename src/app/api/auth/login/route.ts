@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectCrossSite } from '@/lib/auth/same-origin'
+import { graphqlFetch } from '@/lib/auth/graphql-fetch'
+import { describeAuthError } from '@/lib/auth/error-messages'
 
-const GRAPHQL_URL =
-  process.env.GRAPHQL_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-  ''
 const IS_PROD = process.env.NODE_ENV === 'production'
 
 const LOGIN_MUTATION = `
@@ -19,21 +18,19 @@ const LOGIN_MUTATION = `
 `
 
 export async function POST(req: NextRequest) {
-  const { email, password } = (await req.json()) as {
+  const blocked = rejectCrossSite(req, { requireJson: true })
+  if (blocked) return blocked
+
+  const body = (await req.json().catch(() => null)) as {
     email: string
     password: string
+  } | null
+  if (!body) {
+    return NextResponse.json({ error: 'Requisição inválida.' }, { status: 400 })
   }
+  const { email, password } = body
 
-  const gqlRes = await fetch(GRAPHQL_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      query: LOGIN_MUTATION,
-      variables: { input: { email, password } },
-    }),
-  })
-
-  const json = (await gqlRes.json()) as {
+  const json = await graphqlFetch<{
     data?: {
       login: {
         accessToken: string
@@ -44,12 +41,11 @@ export async function POST(req: NextRequest) {
       }
     }
     errors?: { message: string; extensions?: { code: string } }[]
-  }
+  }>(req, { query: LOGIN_MUTATION, variables: { input: { email, password } } })
+  if (json instanceof NextResponse) return json
 
   if (json.errors || !json.data?.login) {
-    const code = json.errors?.[0]?.extensions?.code
-    const message = json.errors?.[0]?.message ?? 'Invalid credentials'
-    const status = code === 'UNAUTHENTICATED' ? 401 : 400
+    const { status, message } = describeAuthError('login', json.errors)
     return NextResponse.json({ error: message }, { status })
   }
 
@@ -70,7 +66,7 @@ export async function POST(req: NextRequest) {
   })
 
   res.cookies.set('refresh_token', refreshToken, {
-    path: '/api/auth/refresh',
+    path: '/api/auth',
     httpOnly: true,
     secure: IS_PROD,
     sameSite: 'strict',

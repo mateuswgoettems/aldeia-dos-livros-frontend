@@ -1,32 +1,48 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { PublicationsDocument, CopiesDocument, PublicationTypesDocument } from '@/gql/__generated__/graphql'
+import { PublicationsDocument, PublicationTypesDocument } from '@/gql/__generated__/graphql'
 import { CatalogClient } from './components/CatalogClient'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Catálogo',
+  description:
+    'Todo o acervo: busque por título, autor ou ISBN e veja quantos exemplares estão disponíveis para empréstimo.',
+  alternates: { canonical: '/catalogo' },
+  openGraph: {
+    title: 'Catálogo',
+    description:
+      'Todo o acervo: busque por título, autor ou ISBN e veja quantos exemplares estão disponíveis para empréstimo.',
+    url: '/catalogo',
+  },
+}
 
 const PAGE_SIZE = 20
 
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; typeId?: string }>
+  searchParams: Promise<{ q?: string; isbn?: string; page?: string; typeId?: string; available?: string }>
 }) {
-  const { q, page: pageParam, typeId } = await searchParams
+  const { q, isbn, page: pageParam, typeId, available } = await searchParams
   const page = Math.max(1, Number(pageParam) || 1)
   const parsedTypeId = typeId ? Number(typeId) : undefined
+  const onlyAvailable = available === '1'
 
   const client = await getApolloClient()
 
-  const [publicationsRes, copiesRes, typesRes] = await Promise.allSettled([
+  const [publicationsRes, typesRes] = await Promise.allSettled([
     client.query({
       query: PublicationsDocument,
       variables: {
         pagination: { page, limit: PAGE_SIZE },
         filter: {
           ...(q ? { title: q } : {}),
+          ...(isbn ? { isbn } : {}),
           ...(parsedTypeId ? { publicationTypeId: parsedTypeId } : {}),
+          ...(onlyAvailable ? { onlyWithAvailableCopy: true } : {}),
         },
       },
     }),
-    client.query({ query: CopiesDocument }),
     client.query({ query: PublicationTypesDocument }),
   ])
 
@@ -36,23 +52,14 @@ export default async function CatalogPage({
 
   const { items: publications, total, totalPages } = publicationsRes.value.data.publications
 
-  const copies = copiesRes.status === 'fulfilled' ? (copiesRes.value.data?.copies ?? []) : []
   const publicationTypes = typesRes.status === 'fulfilled' ? (typesRes.value.data?.publicationTypes ?? []) : []
 
-  const copyCountByPublication = copies.reduce<Record<number, { total: number; available: number }>>(
-    (acc, copy) => {
-      if (!acc[copy.publicationId]) acc[copy.publicationId] = { total: 0, available: 0 }
-      acc[copy.publicationId].total++
-      if (copy.status === 'AVAILABLE') acc[copy.publicationId].available++
-      return acc
-    },
-    {},
-  )
-
+  // The API counts the copies of each book; this page used to read the whole
+  // copies table and add them up here.
   const publicationsWithAvailability = publications.map((pub) => ({
     ...pub,
-    availableCopies: copyCountByPublication[pub.id]?.available ?? 0,
-    totalCopies: copyCountByPublication[pub.id]?.total ?? 0,
+    availableCopies: pub.availableCopies ?? 0,
+    totalCopies: pub.totalCopies ?? 0,
   }))
 
   return (
@@ -68,7 +75,9 @@ export default async function CatalogPage({
         currentPage={page}
         totalPages={totalPages}
         initialQuery={q ?? ''}
+        initialIsbn={isbn ?? ''}
         initialTypeId={parsedTypeId ?? null}
+        initialAvailableOnly={onlyAvailable}
       />
     </div>
   )

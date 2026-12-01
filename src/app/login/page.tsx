@@ -9,10 +9,11 @@ import { useState, Suspense } from 'react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { resolveLoginRedirect } from '@/lib/auth/jwt'
+import { site } from '@/lib/site'
 
 const schema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  email: z.string().email('Email inválido'),
+  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -31,15 +32,21 @@ function LoginForm() {
 
   const onSubmit = async (values: FormValues) => {
     setServerError(null)
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    })
+    let res: Response
+    try {
+      res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      })
+    } catch {
+      setServerError('Não foi possível conectar. Tente novamente.')
+      return
+    }
 
     if (!res.ok) {
-      const data = (await res.json()) as { error: string }
-      setServerError(data.error ?? 'Login failed')
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
+      setServerError(data.error ?? 'Não foi possível entrar. Verifique seus dados.')
       return
     }
 
@@ -62,7 +69,7 @@ function LoginForm() {
         {...register('email')}
       />
       <Input
-        label="Password"
+        label="Senha"
         type="password"
         autoComplete="current-password"
         error={errors.password?.message}
@@ -74,7 +81,7 @@ function LoginForm() {
         </p>
       )}
       <Button type="submit" loading={isSubmitting} className="w-full">
-        Sign in
+        Entrar
       </Button>
     </form>
   )
@@ -85,13 +92,11 @@ export default function LoginPage() {
     <div className="min-h-screen bg-cream flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-serif text-3xl text-brown-900">
-            Aldeia dos Livros
-          </h1>
+          <h1 className="font-serif text-3xl text-brown-900">{site.name}</h1>
           <p className="text-brown-600 mt-1 text-sm">Acesse sua conta</p>
         </div>
         <div className="bg-white rounded-2xl border border-brown-200 p-8 shadow-sm">
-          <h2 className="font-serif text-xl text-brown-900 mb-6">Sign in</h2>
+          <h2 className="font-serif text-xl text-brown-900 mb-6">Entrar</h2>
           <Suspense>
             <LoginForm />
           </Suspense>

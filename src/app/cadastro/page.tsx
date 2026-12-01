@@ -1,14 +1,13 @@
 import Link from 'next/link'
 import { SignupForm } from './components/SignupForm'
+import { site } from '@/lib/site'
 
 export default function SignupPage() {
   return (
     <div className="min-h-screen bg-cream flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-serif text-3xl text-brown-900">
-            Aldeia dos Livros
-          </h1>
+          <h1 className="font-serif text-3xl text-brown-900">{site.name}</h1>
           <p className="text-brown-600 mt-1 text-sm">Crie sua conta</p>
         </div>
         <div className="bg-white rounded-2xl border border-brown-200 p-8 shadow-sm">

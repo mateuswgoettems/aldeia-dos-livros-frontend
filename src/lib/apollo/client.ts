@@ -1,5 +1,7 @@
 import { ApolloClient, InMemoryCache, HttpLink } from '@apollo/client'
 import { cookies } from 'next/headers'
+import { graphqlServerUrl } from '@/lib/env'
+import { clientInfoHeaders } from './client-info'
 
 export async function getApolloClient() {
   const cookieStore = await cookies()
@@ -8,8 +10,11 @@ export async function getApolloClient() {
   return new ApolloClient({
     ssrMode: true,
     link: new HttpLink({
-      uri: process.env.GRAPHQL_INTERNAL_URL ?? process.env.NEXT_PUBLIC_GRAPHQL_URL,
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      uri: graphqlServerUrl(),
+      headers: {
+        ...clientInfoHeaders('server'),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       fetch,
     }),
     cache: new InMemoryCache(),

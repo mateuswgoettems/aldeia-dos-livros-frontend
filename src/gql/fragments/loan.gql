@@ -1,8 +1,9 @@
-fragment LoanFields on Loan {
+fragment LoanFields on LoanObject {
   id
   loanDateTime
   expectedReturnDate
   isOverdue
+  returnDate
   operatorId
   copyId
   userId

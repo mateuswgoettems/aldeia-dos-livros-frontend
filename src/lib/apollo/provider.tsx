@@ -9,13 +9,17 @@ import {
 } from '@apollo/client'
 import { useMemo } from 'react'
 import { authLink, errorLink } from './links'
+import { clientInfoHeaders } from './client-info'
 
 function makeClient() {
   return new ApolloClient({
     link: from([
       errorLink,
       authLink,
-      new HttpLink({ uri: process.env.NEXT_PUBLIC_GRAPHQL_URL }),
+      new HttpLink({
+        uri: process.env.NEXT_PUBLIC_GRAPHQL_URL,
+        headers: clientInfoHeaders('browser'),
+      }),
     ]),
     cache: new InMemoryCache({
       typePolicies: {

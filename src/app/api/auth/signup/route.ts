@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectCrossSite } from '@/lib/auth/same-origin'
+import { graphqlFetch } from '@/lib/auth/graphql-fetch'
+import { describeAuthError } from '@/lib/auth/error-messages'
 
-const GRAPHQL_URL =
-  process.env.GRAPHQL_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-  ''
 const IS_PROD = process.env.NODE_ENV === 'production'
 
 const SIGN_UP_MUTATION = `
@@ -19,28 +18,23 @@ const SIGN_UP_MUTATION = `
 `
 
 export async function POST(req: NextRequest) {
-  const { cpf, fullName, username, email, password, phone } =
-    (await req.json()) as {
-      cpf: string
-      fullName: string
-      username: string
-      email: string
-      password: string
-      phone?: string
-    }
+  const blocked = rejectCrossSite(req, { requireJson: true })
+  if (blocked) return blocked
 
-  const gqlRes = await fetch(GRAPHQL_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      query: SIGN_UP_MUTATION,
-      variables: {
-        input: { cpf, fullName, username, email, password, phone },
-      },
-    }),
-  })
+  const body = (await req.json().catch(() => null)) as {
+    cpf: string
+    fullName: string
+    username: string
+    email: string
+    password: string
+    phone?: string
+  } | null
+  if (!body) {
+    return NextResponse.json({ error: 'Requisição inválida.' }, { status: 400 })
+  }
+  const { cpf, fullName, username, email, password, phone } = body
 
-  const json = (await gqlRes.json()) as {
+  const json = await graphqlFetch<{
     data?: {
       signUp: {
         accessToken: string
@@ -51,11 +45,15 @@ export async function POST(req: NextRequest) {
       }
     }
     errors?: { message: string; extensions?: { code: string } }[]
-  }
+  }>(req, {
+    query: SIGN_UP_MUTATION,
+    variables: { input: { cpf, fullName, username, email, password, phone } },
+  })
+  if (json instanceof NextResponse) return json
 
   if (json.errors || !json.data?.signUp) {
-    const message = json.errors?.[0]?.message ?? 'Signup failed'
-    return NextResponse.json({ error: message }, { status: 400 })
+    const { status, message } = describeAuthError('signup', json.errors)
+    return NextResponse.json({ error: message }, { status })
   }
 
   const { accessToken, refreshToken, entityType } = json.data.signUp
@@ -71,7 +69,7 @@ export async function POST(req: NextRequest) {
   })
 
   res.cookies.set('refresh_token', refreshToken, {
-    path: '/api/auth/refresh',
+    path: '/api/auth',
     httpOnly: true,
     secure: IS_PROD,
     sameSite: 'strict',

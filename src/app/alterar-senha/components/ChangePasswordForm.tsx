@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { resolveLoginRedirect } from '@/lib/auth/jwt'
 import {
   changePasswordSchema,
   ChangePasswordFormData,
@@ -23,25 +24,40 @@ export function ChangePasswordForm() {
 
   const onSubmit = async (values: ChangePasswordFormData) => {
     setServerError(null)
-    const res = await fetch('/api/auth/change-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword,
-      }),
-    })
+    const changePassword = () =>
+      fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: values.currentPassword,
+          newPassword: values.newPassword,
+        }),
+      })
+
+    let res: Response
+    try {
+      res = await changePassword()
+      // The access token may have expired while the form was open: renew it and retry once.
+      if (res.status === 401) {
+        const refreshed = await fetch('/api/auth/refresh', { method: 'POST' })
+        if (refreshed.ok) res = await changePassword()
+      }
+    } catch {
+      setServerError('Não foi possível conectar. Tente novamente.')
+      return
+    }
 
     if (!res.ok) {
-      const data = (await res.json()) as { error: string }
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
       setServerError(data.error ?? 'Não foi possível alterar a senha')
       return
     }
 
+    const data = (await res.json()) as { ok: true; entityType: string }
     // Full-page navigation: the auth cookies just changed, and the client
     // router may hold RSC payloads prefetched with the old (still-flagged)
     // token, which would bounce the user straight back here.
-    window.location.assign('/minha-area')
+    window.location.assign(resolveLoginRedirect(data.entityType, null))
   }
 
   return (

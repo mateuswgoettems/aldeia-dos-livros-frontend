@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectCrossSite } from '@/lib/auth/same-origin'
+import { graphqlFetch } from '@/lib/auth/graphql-fetch'
+import { describeAuthError } from '@/lib/auth/error-messages'
 
-const GRAPHQL_URL =
-  process.env.GRAPHQL_INTERNAL_URL ??
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-  ''
 const IS_PROD = process.env.NODE_ENV === 'production'
 
 const CHANGE_PASSWORD_MUTATION = `
@@ -19,29 +18,27 @@ const CHANGE_PASSWORD_MUTATION = `
 `
 
 export async function POST(req: NextRequest) {
+  const blocked = rejectCrossSite(req, { requireJson: true })
+  if (blocked) return blocked
+
   const token = req.cookies.get('access_token')?.value
   if (!token) {
-    return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+    return NextResponse.json(
+      { error: 'Sua sessão expirou. Entre novamente.' },
+      { status: 401 },
+    )
   }
 
-  const { currentPassword, newPassword } = (await req.json()) as {
+  const body = (await req.json().catch(() => null)) as {
     currentPassword: string
     newPassword: string
+  } | null
+  if (!body) {
+    return NextResponse.json({ error: 'Requisição inválida.' }, { status: 400 })
   }
+  const { currentPassword, newPassword } = body
 
-  const gqlRes = await fetch(GRAPHQL_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      query: CHANGE_PASSWORD_MUTATION,
-      variables: { input: { currentPassword, newPassword } },
-    }),
-  })
-
-  const json = (await gqlRes.json()) as {
+  const json = await graphqlFetch<{
     data?: {
       changePassword: {
         accessToken: string
@@ -52,17 +49,23 @@ export async function POST(req: NextRequest) {
       }
     }
     errors?: { message: string; extensions?: { code: string } }[]
-  }
+  }>(
+    req,
+    {
+      query: CHANGE_PASSWORD_MUTATION,
+      variables: { input: { currentPassword, newPassword } },
+    },
+    token,
+  )
+  if (json instanceof NextResponse) return json
 
   if (json.errors || !json.data?.changePassword) {
-    const code = json.errors?.[0]?.extensions?.code
-    const message = json.errors?.[0]?.message ?? 'Password change failed'
-    const status = code === 'UNAUTHENTICATED' ? 401 : 400
+    const { status, message } = describeAuthError('changePassword', json.errors)
     return NextResponse.json({ error: message }, { status })
   }
 
-  const { accessToken, refreshToken } = json.data.changePassword
-  const res = NextResponse.json({ ok: true })
+  const { accessToken, refreshToken, entityType } = json.data.changePassword
+  const res = NextResponse.json({ ok: true, entityType })
 
   // Same cookie contract as the login route: the fresh tokens replace the
   // ones carrying the stale mustChangePassword claim.
@@ -74,7 +77,7 @@ export async function POST(req: NextRequest) {
   })
 
   res.cookies.set('refresh_token', refreshToken, {
-    path: '/api/auth/refresh',
+    path: '/api/auth',
     httpOnly: true,
     secure: IS_PROD,
     sameSite: 'strict',

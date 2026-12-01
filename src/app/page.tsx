@@ -1,25 +1,27 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BookOpen, ArrowRight, Search, Heart, Calendar } from 'lucide-react'
+import { BookOpen, ArrowRight, Search, Heart } from 'lucide-react'
 import { getApolloClient } from '@/lib/apollo/client'
 import {
   PublicationsDocument,
-  CopiesDocument,
   LibraryStatsDocument,
 } from '@/gql/__generated__/graphql'
 import { FeaturedBooks, type FeaturedBook } from '@/components/home/FeaturedBooks'
 import { StatsStrip, type LibraryStats } from '@/components/home/StatsStrip'
+import { site } from '@/lib/site'
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 async function fetchHomeData(): Promise<{
   featuredBooks: FeaturedBook[]
   stats: LibraryStats | null
 }> {
   const client = await getApolloClient()
-  const [publicationsRes, copiesRes, statsRes] = await Promise.allSettled([
+  const [publicationsRes, statsRes] = await Promise.allSettled([
     client.query({
       query: PublicationsDocument,
       variables: { pagination: { page: 1, limit: 4 } },
     }),
-    client.query({ query: CopiesDocument }),
     client.query({ query: LibraryStatsDocument }),
   ])
 
@@ -38,12 +40,6 @@ async function fetchHomeData(): Promise<{
     return { featuredBooks: [], stats }
   }
 
-  const copies =
-    copiesRes.status === 'fulfilled' ? (copiesRes.value.data?.copies ?? []) : []
-  const availableByPublication = new Set(
-    copies.filter((c) => c.status === 'AVAILABLE').map((c) => c.publicationId),
-  )
-
   const featuredBooks = (publicationsRes.value.data?.publications?.items ?? []).map(
     (pub) => ({
       id: pub.id,
@@ -51,7 +47,7 @@ async function fetchHomeData(): Promise<{
       author: pub.authors?.[0]?.name ?? null,
       year: pub.publicationYear,
       coverUrl: pub.coverUrl ?? null,
-      available: availableByPublication.has(pub.id),
+      available: (pub.availableCopies ?? 0) > 0,
     }),
   )
 
@@ -79,7 +75,7 @@ export default async function HomePage() {
               </span>
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-cream leading-tight mb-6">
                 Bem-vindo à<br />
-                <span className="text-brown-300 italic">Aldeia dos Livros</span>
+                <span className="text-brown-300 italic">{site.name}</span>
               </h1>
               <p className="text-brown-400 text-lg font-sans leading-relaxed mb-8 max-w-lg">
                 Um espaço de cultura e acolhimento para leitores de todas as idades.
@@ -169,7 +165,7 @@ export default async function HomePage() {
             <h2 className="font-serif text-3xl text-cream mb-2">O que oferecemos</h2>
             <p className="text-brown-400 font-sans">Serviços pensados para a sua experiência</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               {
                 icon: BookOpen,
@@ -180,11 +176,6 @@ export default async function HomePage() {
                 icon: Heart,
                 title: 'Clube de Leitura',
                 desc: 'Participe dos nossos grupos de leitura mensais e compartilhe reflexões com outros leitores.',
-              },
-              {
-                icon: Calendar,
-                title: 'Eventos Culturais',
-                desc: 'Bate-papos com autores, contação de histórias e oficinas literárias ao longo do ano.',
               },
             ].map((service, i) => (
               <div key={i} className="bg-brown-800 rounded-2xl p-6 border border-brown-700">

@@ -23,7 +23,7 @@ interface MyAreaContentProps {
 }
 
 const STATUS_BADGE = {
-  active: { label: 'Ativo', color: 'bg-blue-100 text-blue-800', icon: Clock },
+  active: { label: 'Ativo', color: 'bg-brown-100 text-brown-800', icon: Clock },
   overdue: { label: 'Atrasado', color: 'bg-red-100 text-red-800', icon: AlertCircle },
   returned: { label: 'Devolvido', color: 'bg-green-100 text-green-800', icon: CheckCircle },
 } as const

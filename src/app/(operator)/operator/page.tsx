@@ -1,14 +1,15 @@
 import { getApolloClient } from '@/lib/apollo/client'
-import { PublicationsDocument, LoansDocument, CopiesDocument, OverdueLoansDocument } from '@/gql/__generated__/graphql'
+import { PublicationsDocument, LoansDocument, LibraryStatsDocument, OverdueLoansDocument } from '@/gql/__generated__/graphql'
 import { BookOpen, FileText, AlertTriangle, CheckCircle } from 'lucide-react'
+import Link from 'next/link'
 
 export default async function OperatorDashboard() {
   const client = await getApolloClient()
 
-  const [publicationsRes, loansRes, copiesRes, overdueRes] = await Promise.allSettled([
+  const [publicationsRes, loansRes, statsRes, overdueRes] = await Promise.allSettled([
     client.query({ query: PublicationsDocument }),
-    client.query({ query: LoansDocument }),
-    client.query({ query: CopiesDocument }),
+    client.query({ query: LoansDocument, variables: { filter: { status: 'ACTIVE' } } }),
+    client.query({ query: LibraryStatsDocument }),
     client.query({ query: OverdueLoansDocument }),
   ])
 
@@ -18,18 +19,19 @@ export default async function OperatorDashboard() {
   const activeLoans = loansRes.status === 'fulfilled'
     ? (loansRes.value.data?.loans?.total ?? 0)
     : 0
-  const availableCopies = copiesRes.status === 'fulfilled'
-    ? (copiesRes.value.data?.copies?.filter((c: { status: string }) => c.status === 'AVAILABLE').length ?? 0)
+  // Counted by the API: this used to read every copy row and filter here.
+  const availableCopies = statsRes.status === 'fulfilled'
+    ? (statsRes.value.data?.libraryStats?.availableCopies ?? 0)
     : 0
   const overdueLoans = overdueRes.status === 'fulfilled'
     ? (overdueRes.value.data?.overdueLoans?.length ?? 0)
     : 0
 
   const stats = [
-    { label: 'Publicações', value: totalPublications, icon: BookOpen, color: 'text-terracotta', bg: 'bg-cream-dark' },
-    { label: 'Empréstimos Ativos', value: activeLoans, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Exemplares Disponíveis', value: availableCopies, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Empréstimos em Atraso', value: overdueLoans, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
+    { label: 'Publicações', value: totalPublications, icon: BookOpen, color: 'text-terracotta', bg: 'bg-cream-dark', href: '/operator/catalog' },
+    { label: 'Empréstimos Ativos', value: activeLoans, icon: FileText, color: 'text-brown-600', bg: 'bg-brown-100', href: '/operator/loans?filter=active' },
+    { label: 'Exemplares Disponíveis', value: availableCopies, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50', href: '/operator/catalog' },
+    { label: 'Empréstimos em Atraso', value: overdueLoans, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50', href: '/operator/loans?filter=overdue' },
   ]
 
   return (
@@ -38,8 +40,12 @@ export default async function OperatorDashboard() {
       <p className="text-brown-600 mb-8">Visão geral das operações da biblioteca</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className="bg-white rounded-xl border border-brown-200 p-6 flex items-center gap-4">
+        {stats.map(({ label, value, icon: Icon, color, bg, href }) => (
+          <Link
+            key={label}
+            href={href}
+            className="bg-white rounded-xl border border-brown-200 p-6 flex items-center gap-4 hover:border-brown-300 hover:shadow-sm transition-all"
+          >
             <div className={`${bg} p-3 rounded-lg`}>
               <Icon size={24} className={color} />
             </div>
@@ -47,7 +53,7 @@ export default async function OperatorDashboard() {
               <p className="text-sm text-brown-600 font-medium">{label}</p>
               <p className="text-2xl font-bold text-brown-900">{value}</p>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

@@ -3,8 +3,9 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { BookOpen, User, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
+import { site } from '@/lib/site'
 
 const navLinks = [
   { href: '/', label: 'Início' },
@@ -26,15 +27,22 @@ function getEntityType(): string | null {
   return decodeJwtPayload(token)?.entityType ?? null
 }
 
+// The cookie only changes on login/logout; route changes re-render and re-read
+// the snapshot, and logout notifies explicitly for same-route cases.
+const listeners = new Set<() => void>()
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
 export default function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [entityType, setEntityType] = useState<string | null>(getEntityType)
-
-  useEffect(() => {
-    setEntityType(getEntityType())
-  }, [pathname])
+  // Server snapshot is null so SSR and the first client render match.
+  const entityType = useSyncExternalStore(subscribe, getEntityType, () => null)
 
   const isLoggedIn = entityType !== null
   const visibleNavLinks = navLinks.filter(
@@ -47,7 +55,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
-    setEntityType(null)
+    listeners.forEach((l) => l())
     router.push('/')
     router.refresh()
   }
@@ -62,7 +70,7 @@ export default function Navbar() {
               <BookOpen size={20} className="text-white" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-serif text-cream text-base font-semibold tracking-wide">Aldeia dos</span>
+              <span className="font-serif text-cream text-base font-semibold tracking-wide">{site.shortName}</span>
               <span className="font-serif text-brown-300 text-xs font-normal tracking-widest uppercase">Livros</span>
             </div>
           </Link>

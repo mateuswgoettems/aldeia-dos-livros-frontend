@@ -1,8 +1,55 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { BookOpen, ArrowLeft, BookMarked, Clock, Hash, Building } from 'lucide-react'
+import { BookOpen, ArrowLeft, BookMarked, Clock, Hash, Building, Layers } from 'lucide-react'
 import { getApolloClient } from '@/lib/apollo/client'
 import { PublicationDocument, CopiesDocument, PublicationsDocument } from '@/gql/__generated__/graphql'
+import { site } from '@/lib/site'
+import { bookDescription, bookJsonLd, jsonLdHtml, type SeoBook } from '@/lib/seo/book'
+
+/**
+ * Every book page used to answer with the site's own title and description,
+ * so two different books were indistinguishable in a result list and a
+ * shared link showed nothing about the book.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const publicationId = parseInt(id, 10)
+  if (isNaN(publicationId)) return {}
+
+  const client = await getApolloClient()
+  const result = await client
+    .query({ query: PublicationDocument, variables: { id: publicationId } })
+    .catch(() => null)
+
+  const book = result?.data?.publication as SeoBook | undefined
+  if (!book) return {}
+
+  const path = `/catalogo/${publicationId}`
+  const description = bookDescription(book)
+
+  return {
+    title: book.title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: 'book',
+      title: book.title,
+      description,
+      url: path,
+      ...(book.coverUrl ? { images: [{ url: book.coverUrl }] } : {}),
+    },
+    twitter: {
+      card: book.coverUrl ? 'summary_large_image' : 'summary',
+      title: book.title,
+      description,
+    },
+  }
+}
 
 export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -36,9 +83,15 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
     .slice(0, 3)
 
   const authorNames = pub.authors?.map((a) => a.name).join(', ') ?? 'Autor desconhecido'
+  const jsonLd = bookJsonLd(pub as SeoBook, `${site.url}/catalogo/${pub.id}`)
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {/* Read by search engines, invisible to readers. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
+      />
       <Link
         href="/catalogo"
         className="inline-flex items-center gap-2 text-brown-600 hover:text-terracotta font-sans text-sm font-medium mb-8 transition-colors"
@@ -60,14 +113,26 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
           </div>
 
           <div className={`mt-4 rounded-xl p-4 border ${
-            availableCopies > 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+            totalCopies === 0
+              ? 'bg-cream-dark border-brown-200'
+              : availableCopies > 0
+              ? 'bg-green-50 border-green-200'
+              : 'bg-red-50 border-red-200'
           }`}>
-            <div className={`font-semibold font-sans text-sm mb-1 ${availableCopies > 0 ? 'text-green-800' : 'text-red-800'}`}>
-              {availableCopies > 0 ? 'Disponível para empréstimo' : 'Todos os exemplares emprestados'}
+            <div className={`font-semibold font-sans text-sm mb-1 ${
+              totalCopies === 0 ? 'text-brown-600' : availableCopies > 0 ? 'text-green-800' : 'text-red-800'
+            }`}>
+              {totalCopies === 0
+                ? 'Sem exemplares cadastrados'
+                : availableCopies > 0
+                ? 'Disponível para empréstimo'
+                : 'Todos os exemplares emprestados'}
             </div>
-            <div className={`text-xs font-sans ${availableCopies > 0 ? 'text-green-700' : 'text-red-700'}`}>
-              {availableCopies} de {totalCopies} {totalCopies === 1 ? 'exemplar disponível' : 'exemplares disponíveis'}
-            </div>
+            {totalCopies > 0 && (
+              <div className={`text-xs font-sans ${availableCopies > 0 ? 'text-green-700' : 'text-red-700'}`}>
+                {availableCopies} de {totalCopies} {totalCopies === 1 ? 'exemplar disponível' : 'exemplares disponíveis'}
+              </div>
+            )}
           </div>
 
           {availableCopies > 0 && (
@@ -107,6 +172,13 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
                 <Building size={16} className="text-terracotta mb-2" />
                 <div className="text-xs text-brown-500 font-sans mb-1">Editora</div>
                 <div className="text-sm font-semibold text-brown-900 font-sans">{pub.publisher}</div>
+              </div>
+            )}
+            {pub.edition && (
+              <div className="bg-cream-dark rounded-xl p-4 border border-brown-200">
+                <Layers size={16} className="text-terracotta mb-2" />
+                <div className="text-xs text-brown-500 font-sans mb-1">Edição</div>
+                <div className="text-sm font-semibold text-brown-900 font-sans">{pub.edition}</div>
               </div>
             )}
           </div>

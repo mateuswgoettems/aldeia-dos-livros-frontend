@@ -8,8 +8,8 @@ export default async function NewLoanPage() {
 
   return (
     <div className="p-8">
-      <h1 className="font-serif text-3xl text-brown-900 mb-6">New Loan</h1>
-      <LoanForm operatorId={session.sub} />
+      <h1 className="font-serif text-3xl text-brown-900 mb-6">Novo Empréstimo</h1>
+      <LoanForm />
     </div>
   )
 }

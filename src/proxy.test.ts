@@ -6,6 +6,7 @@ function makeToken(
   entityType: 'user' | 'operator',
   role: string,
   mustChangePassword = false,
+  exp = 9999999999,
 ) {
   const encode = (obj: object) =>
     btoa(JSON.stringify(obj)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
@@ -17,7 +18,7 @@ function makeToken(
     entityType,
     mustChangePassword,
     iat: 1000,
-    exp: 9999999999,
+    exp,
   })
   return `${header}.${payload}.fakesig`
 }
@@ -33,11 +34,29 @@ function redirectPath(res: Response) {
   return location ? new URL(location).pathname : null
 }
 
+function refreshRedirect(res: Response) {
+  const location = res.headers.get('location')
+  if (!location) return null
+  const url = new URL(location)
+  return { pathname: url.pathname, redirect: url.searchParams.get('redirect') }
+}
+
 describe('proxy', () => {
   describe('/minha-area', () => {
-    it('redirects anonymous visitors to login', () => {
-      const res = proxy(makeRequest('/minha-area'))
-      expect(redirectPath(res)).toBe('/login')
+    it('sends anonymous visitors through the refresh route, keeping the query', () => {
+      const res = proxy(makeRequest('/minha-area?tab=loans'))
+      expect(refreshRedirect(res)).toEqual({
+        pathname: '/api/auth/refresh',
+        redirect: '/minha-area?tab=loans',
+      })
+    })
+
+    it('treats an expired token as anonymous', () => {
+      const res = proxy(makeRequest('/minha-area', makeToken('user', 'STUDENT', false, 1000)))
+      expect(refreshRedirect(res)).toEqual({
+        pathname: '/api/auth/refresh',
+        redirect: '/minha-area',
+      })
     })
 
     it('lets authenticated users through', () => {
@@ -52,9 +71,20 @@ describe('proxy', () => {
   })
 
   describe('/operator', () => {
-    it('redirects anonymous visitors to login', () => {
-      const res = proxy(makeRequest('/operator'))
-      expect(redirectPath(res)).toBe('/login')
+    it('sends anonymous visitors through the refresh route, keeping the query', () => {
+      const res = proxy(makeRequest('/operator/loans?page=2'))
+      expect(refreshRedirect(res)).toEqual({
+        pathname: '/api/auth/refresh',
+        redirect: '/operator/loans?page=2',
+      })
+    })
+
+    it('treats an expired token as anonymous', () => {
+      const res = proxy(makeRequest('/operator', makeToken('operator', 'OPERATOR', false, 1000)))
+      expect(refreshRedirect(res)).toEqual({
+        pathname: '/api/auth/refresh',
+        redirect: '/operator',
+      })
     })
 
     it('lets operators through', () => {
@@ -88,6 +118,11 @@ describe('proxy', () => {
   describe('/catalogo', () => {
     it('lets anonymous visitors through (public catalog)', () => {
       const res = proxy(makeRequest('/catalogo'))
+      expect(res.headers.get('location')).toBeNull()
+    })
+
+    it('lets visitors with an expired token through', () => {
+      const res = proxy(makeRequest('/catalogo/42', makeToken('user', 'STUDENT', false, 1000)))
       expect(res.headers.get('location')).toBeNull()
     })
 
