@@ -1,6 +1,7 @@
 {
   "name": "aldeia-dos-livros-frontend",
   "version": "0.1.0",
+  "packageManager": "yarn@4.17.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
