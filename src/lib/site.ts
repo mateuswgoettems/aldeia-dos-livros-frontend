@@ -3,7 +3,7 @@
  * the sentence a search result shows, the address canonical links point at.
  *
  * It lives in one file so the next library — or bookshop — changes these and
- * nothing else.
+ * nothing else. Today the library itself is fictional (see `demo`).
  */
 
 type SiteEnv = Record<string, string | undefined>
@@ -36,16 +36,15 @@ export const site = {
     'Um espaço de cultura, conhecimento e acolhimento para leitores de todas as idades.',
   locale: 'pt_BR',
   url: resolveSiteUrl(),
-  contact: {
-    address: 'Rua das Letras, 42',
-    addressComplement: 'Centro — São Paulo, SP',
-    phone: '(11) 3456-7890',
-    email: 'contato@aldeiadoslivros.com.br',
+  /**
+   * This is a portfolio demo: the library, its name and every record in it
+   * are made up. The banner and the footer say so on every page.
+   */
+  demo: {
+    notice: 'Projeto de demonstração: nome, leitores e empréstimos são fictícios.',
+    about:
+      'Aldeia dos Livros é uma biblioteca fictícia, criada só para demonstrar este sistema. Não tem relação com nenhuma biblioteca, loja ou aplicativo real.',
+    author: 'Mateus Welter Goettems',
+    authorUrl: 'https://github.com/mateuswgoettems',
   },
-  /** Each line as the footer shows it; an empty list hides the block. */
-  openingHours: [
-    'Seg – Sex: 8h às 20h',
-    'Sábado: 9h às 17h',
-    'Domingo: Fechado',
-  ],
 } as const
