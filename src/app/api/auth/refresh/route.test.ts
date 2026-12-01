@@ -130,4 +130,28 @@ describe('/api/auth/refresh', () => {
       expect(res.headers.getSetCookie()).toEqual([])
     })
   })
+
+  describe('behind a reverse proxy', () => {
+    // `next start` builds req.url from its bind address, not the Host.
+    const proxied = (query: string, refreshToken?: string) =>
+      new NextRequest(`https://localhost:3000/api/auth/refresh${query}`, {
+        headers: refreshToken ? { cookie: `refresh_token=${refreshToken}` } : {},
+      })
+
+    beforeEach(() => vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://biblioteca.example'))
+    afterEach(() => vi.unstubAllEnvs())
+
+    it('sends the visitor to login on the public site, not the bind address', async () => {
+      const res = await GET(proxied('?redirect=/minha-area'))
+      expect(location(res)).toEqual({
+        origin: 'https://biblioteca.example',
+        path: '/login?redirect=%2Fminha-area',
+      })
+    })
+
+    it('bounces back to the target on the public site after renewing', async () => {
+      const res = await GET(proxied('?redirect=/minha-area', 'old.refresh'))
+      expect(location(res)).toEqual({ origin: 'https://biblioteca.example', path: '/minha-area' })
+    })
+  })
 })
