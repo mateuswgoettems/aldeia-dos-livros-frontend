@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { visitorHeaders } from '@/lib/auth/forward-visitor'
 import { graphqlServerUrl } from '@/lib/env'
+import { clientInfoHeaders } from '@/lib/apollo/client-info'
 
 export const UPSTREAM_TIMEOUT_MS = 10_000
 const UNAVAILABLE = 'Serviço indisponível no momento. Tente novamente em instantes.'
@@ -20,6 +21,7 @@ export async function graphqlFetch<T>(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...clientInfoHeaders('server'),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...visitorHeaders(req),
       },

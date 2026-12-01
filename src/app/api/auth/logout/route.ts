@@ -3,6 +3,7 @@ import { rejectCrossSite } from '@/lib/auth/same-origin'
 import { UPSTREAM_TIMEOUT_MS } from '@/lib/auth/graphql-fetch'
 import { visitorHeaders } from '@/lib/auth/forward-visitor'
 import { graphqlServerUrl } from '@/lib/env'
+import { clientInfoHeaders } from '@/lib/apollo/client-info'
 
 const LOGOUT_MUTATION = `mutation Logout { logout }`
 
@@ -33,7 +34,11 @@ export async function POST(req: NextRequest) {
     if (!token && refreshToken) {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...visitorHeaders(req) },
+        headers: {
+          'Content-Type': 'application/json',
+          ...clientInfoHeaders('server'),
+          ...visitorHeaders(req),
+        },
         body: JSON.stringify({
           query: REFRESH_MUTATION,
           variables: { token: refreshToken },
@@ -48,6 +53,7 @@ export async function POST(req: NextRequest) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...clientInfoHeaders('server'),
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ query: LOGOUT_MUTATION }),
