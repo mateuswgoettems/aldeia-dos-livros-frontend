@@ -25,6 +25,8 @@ export function LoanForm() {
   const [bookSearch, setBookSearch] = useState('')
   const [selectedPublicationId, setSelectedPublicationId] = useState<number | null>(null)
   const [showBookDropdown, setShowBookDropdown] = useState(false)
+  const [userSearch, setUserSearch] = useState('')
+  const [showUserDropdown, setShowUserDropdown] = useState(false)
 
   const { data: pubsData, loading: pubsLoading } = useQuery(PublicationsDocument, {
     variables: { filter: { title: bookSearch, onlyWithAvailableCopy: true } },
@@ -36,12 +38,13 @@ export function LoanForm() {
     skip: selectedPublicationId === null,
     fetchPolicy: 'network-only',
   })
-  const { data: usersData } = useQuery(UsersPageDocument, {
-    // 100 is the server's ceiling on page size; a larger value is refused.
-    variables: { pagination: { page: 1, limit: 100 } },
+  const { data: usersData, loading: usersLoading } = useQuery(UsersPageDocument, {
+    variables: { filter: { search: userSearch, active: true }, pagination: { page: 1, limit: 20 } },
+    skip: userSearch.trim().length < 2,
   })
 
   const matches = pubsData?.publications.items ?? []
+  const userMatches = usersData?.users.items ?? []
   const availableCopies = copiesData?.copies ?? []
 
   const { register, handleSubmit, setValue, setError, formState: { errors, isSubmitting } } = useForm<LoanFormValues>({
@@ -118,20 +121,41 @@ export function LoanForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium text-brown-900">Usuário</label>
-        <select
-          className="border border-brown-200 rounded-lg px-3 py-2 text-sm text-brown-900 bg-white focus:outline-none focus:border-terracotta transition-colors"
-          {...register('userId', { valueAsNumber: true })}
-        >
-          <option value="">Selecione um usuário…</option>
-          {(usersData?.users.items ?? [])
-            .filter((u) => u.active)
-            .map((user) => (
-              <option key={user.id} value={user.id}>
+        <label htmlFor="user-search" className="text-sm font-medium text-brown-900">Usuário</label>
+        <input
+          id="user-search"
+          type="text"
+          placeholder="Buscar usuário por nome, e-mail, CPF ou matrícula..."
+          value={userSearch}
+          onChange={(e) => {
+            setUserSearch(e.target.value)
+            setShowUserDropdown(true)
+            setValue('userId', undefined as never)
+          }}
+          onFocus={() => setShowUserDropdown(true)}
+          className="w-full rounded-lg border border-brown-200 px-3 py-2 text-sm text-brown-900 focus:outline-none focus:border-terracotta"
+        />
+        {showUserDropdown && userSearch.trim().length >= 2 && (
+          <div className="border border-brown-200 rounded-lg shadow-md max-h-48 overflow-y-auto">
+            {userMatches.map((user) => (
+              <button
+                key={user.id}
+                type="button"
+                onClick={() => {
+                  setValue('userId', user.id, { shouldValidate: true })
+                  setUserSearch(`${user.fullName} — ${user.email}`)
+                  setShowUserDropdown(false)
+                }}
+                className="w-full text-left px-3 py-2 text-sm hover:bg-cream"
+              >
                 {user.fullName} — {user.email}
-              </option>
+              </button>
             ))}
-        </select>
+            {!usersLoading && userMatches.length === 0 && (
+              <p className="px-3 py-2 text-sm text-brown-400">Nenhum usuário encontrado</p>
+            )}
+          </div>
+        )}
         {errors.userId && <p className="text-xs text-red-500">{errors.userId.message}</p>}
       </div>
 

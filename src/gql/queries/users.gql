@@ -12,8 +12,8 @@ query Me {
   }
 }
 
-query UsersPage($pagination: PaginationInput) {
-  users(pagination: $pagination) {
+query UsersPage($filter: UserFilterInput, $pagination: PaginationInput) {
+  users(filter: $filter, pagination: $pagination) {
     items {
       id
       cpf

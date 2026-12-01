@@ -47,11 +47,43 @@ const mocks = [
       },
     },
   },
-  {
-    request: { query: UsersPageDocument, variables: { pagination: { page: 1, limit: 100 } } },
-    result: { data: { users: { __typename: 'UsersPage', items: [] } } },
-  },
 ]
+
+const usersMock = (search: string, items: object[]) => ({
+  request: {
+    query: UsersPageDocument,
+    variables: { filter: { search, active: true }, pagination: { page: 1, limit: 20 } },
+  },
+  result: { data: { users: { __typename: 'UsersPage', items, total: items.length, page: 1, totalPages: 1 } } },
+})
+
+const zeUser = {
+  __typename: 'UserObject', id: 7, cpf: '1', matricula: 'M1', fullName: 'Zé Silva', username: 'ze',
+  email: 'ze@x.com', role: 'READER', active: true, createdAt: '',
+}
+
+it('finds a user by server-side search and selects it', async () => {
+  render(
+    <MockedProvider mocks={[usersMock('zé', [zeUser])]}>
+      <LoanForm />
+    </MockedProvider>,
+  )
+  const input = screen.getByLabelText('Usuário')
+  fireEvent.change(input, { target: { value: 'zé' } })
+  fireEvent.click(await screen.findByText('Zé Silva — ze@x.com'))
+  expect(input).toHaveValue('Zé Silva — ze@x.com')
+  expect(screen.queryByRole('button', { name: /Zé Silva/ })).not.toBeInTheDocument()
+})
+
+it('shows a message when no user matches', async () => {
+  render(
+    <MockedProvider mocks={[usersMock('zzz', [])]}>
+      <LoanForm />
+    </MockedProvider>,
+  )
+  fireEvent.change(screen.getByLabelText('Usuário'), { target: { value: 'zzz' } })
+  expect(await screen.findByText(/nenhum usuário encontrado/i)).toBeInTheDocument()
+})
 
 it('finds a book by title and lets the operator pick a copy', async () => {
   render(
@@ -97,7 +129,6 @@ it('shows fresh copies from the network instead of a stale cached one', async ()
         },
       },
     },
-    mocks[2],
   ]
   render(
     <MockedProvider mocks={freshMocks} cache={cache}>
