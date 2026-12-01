@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { clientInfoHeaders } from '@/lib/apollo/client-info'
 
 export type CatalogPublication = {
   id: number
@@ -51,7 +52,7 @@ export async function fetchCatalogPublications(
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...clientInfoHeaders('server') },
         body: JSON.stringify({
           query: CATALOG_QUERY,
           variables: { pagination: { page, limit: PAGE_SIZE } },
