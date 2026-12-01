@@ -1,12 +1,11 @@
 import type { CodegenConfig } from '@graphql-codegen/cli'
 
 const config: CodegenConfig = {
-  // CODEGEN_SCHEMA lets CI point at an SDL file (fetched from GraphOS)
-  // instead of a live server.
-  schema:
-    process.env.CODEGEN_SCHEMA ??
-    process.env.NEXT_PUBLIC_GRAPHQL_URL ??
-    'http://localhost:3000/graphql',
+  // schema.graphql is the backend schema published to GraphOS @dev, kept in
+  // sync by .github/workflows/schema-sync.yml. CODEGEN_SCHEMA can point at
+  // another SDL file or a running API (e.g. http://localhost:3000/graphql)
+  // while working on both sides at once.
+  schema: process.env.CODEGEN_SCHEMA ?? 'schema.graphql',
   documents: ['src/gql/**/*.gql', 'src/**/*.{tsx,ts}'],
   generates: {
     'src/gql/__generated__/': {

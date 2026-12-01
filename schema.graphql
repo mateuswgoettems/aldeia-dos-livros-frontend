@@ -1,0 +1,453 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthToken {
+  accessToken: String!
+  entityType: String!
+  mustChangePassword: Boolean!
+  refreshToken: String!
+  role: String!
+}
+
+input AuthorFilterInput {
+  """Matches part of the name, ignoring case."""
+  name: String
+}
+
+type AuthorObject {
+  createdAt: DateTime!
+  id: Int!
+  name: String!
+  updatedAt: DateTime!
+}
+
+input AuthorPublicationInput {
+  authorId: Int!
+  role: AuthorRole
+}
+
+enum AuthorRole {
+  CO_AUTHOR
+  EDITOR
+  MAIN_AUTHOR
+  TRANSLATOR
+}
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+input CopyFilterInput {
+  publicationId: Int
+  status: CopyStatus
+}
+
+type CopyObject {
+  code: String!
+  createdAt: DateTime!
+  id: Int!
+  publication: PublicationObject
+  publicationId: Int!
+  status: CopyStatus!
+  updatedAt: DateTime!
+}
+
+enum CopyStatus {
+  AVAILABLE
+  BORROWED
+  DAMAGED
+  MAINTENANCE
+}
+
+"""Where to upload a cover, and where it will be readable once uploaded."""
+type CoverUploadObject {
+  """Hand this back to setPublicationCover once the PUT succeeds."""
+  key: String!
+
+  """Where the file will be served from."""
+  publicUrl: String!
+
+  """Presigned PUT URL, valid for a few minutes."""
+  uploadUrl: String!
+}
+
+input CreateAuthorInput {
+  name: String!
+}
+
+input CreateCopyInput {
+  publicationId: Int!
+  status: CopyStatus
+}
+
+input CreateLoanInput {
+  copyId: Int!
+  expectedReturnDate: String!
+  operatorId: Int
+  userId: Int!
+}
+
+input CreateOperatorInput {
+  email: String!
+  fullName: String!
+  password: String!
+  username: String!
+}
+
+input CreatePublicationInput {
+  authors: [AuthorPublicationInput!]
+  edition: String
+  isbn: String
+  publicationTypeId: Int!
+  publicationYear: Int!
+  publisher: String
+  title: String!
+}
+
+input CreatePublicationTypeInput {
+  description: String!
+}
+
+input CreateReturnInput {
+  loanId: Int!
+  operatorId: Int
+  returnDate: String
+}
+
+input CreateUserInput {
+  addressNumber: Int
+  cpf: String!
+  email: String!
+  fullName: String!
+  gender: String
+  matricula: String!
+  mustChangePassword: Boolean
+  neighborhood: String
+  password: String!
+  phone: String
+  profession: String
+  role: UserRole
+  streetAddress: String
+  uf: String
+  username: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Library-wide totals shown on the home page."""
+type LibraryStatsObject {
+  activeReaders: Int!
+
+  """Copies free to lend right now."""
+  availableCopies: Int!
+  copies: Int!
+  publications: Int!
+}
+
+input LoanFilterInput {
+  endDate: DateTime
+  startDate: DateTime
+  status: LoanStatus
+  userId: Int
+}
+
+type LoanObject {
+  copy: CopyObject
+  copyId: Int!
+  createdAt: DateTime!
+  expectedReturnDate: DateTime!
+  id: Int!
+  isOverdue: Boolean!
+  loanDateTime: DateTime!
+  operator: OperatorObject
+  operatorId: Int!
+  returnDate: DateTime
+  updatedAt: DateTime!
+  user: UserObject
+  userId: Int!
+}
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  changePassword(input: ChangePasswordInput!): AuthToken!
+  createAuthor(input: CreateAuthorInput!): AuthorObject!
+  createCopy(input: CreateCopyInput!): CopyObject!
+  createLoan(input: CreateLoanInput!): LoanObject!
+  createOperator(input: CreateOperatorInput!): OperatorObject!
+  createPublication(input: CreatePublicationInput!): PublicationObject!
+  createPublicationType(input: CreatePublicationTypeInput!): PublicationTypeObject!
+  createReturn(input: CreateReturnInput!): ReturnObject!
+  createUser(input: CreateUserInput!): UserObject!
+  generateCoverUploadUrl(contentType: String!, publicationId: Int!): String! @deprecated(reason: "Use prepareCoverUpload: it also returns the key and public URL, and it no longer deletes the current cover before the new one exists.")
+  login(input: LoginInput!): AuthToken!
+
+  """Revokes the caller's session. Other devices stay signed in."""
+  logout: Boolean!
+
+  """
+  Step one of setting a cover: PUT the file to uploadUrl, then call setPublicationCover with the key.
+  """
+  prepareCoverUpload(contentType: String!, publicationId: Int!): CoverUploadObject!
+  refreshToken(token: String!): AuthToken!
+  removeAuthor(id: Int!): Boolean!
+  removeCopy(id: Int!): Boolean!
+  removeLoan(id: Int!): Boolean!
+  removeOperator(id: Int!): Boolean!
+  removePublication(id: Int!): Boolean!
+  removePublicationCover(publicationId: Int!): PublicationObject!
+  removePublicationType(id: Int!): Boolean!
+  removeReturn(id: Int!): Boolean!
+  removeUser(id: Int!): Boolean!
+
+  """
+  Step two: records the uploaded file as the cover. The address stored is built by the server from the key.
+  """
+  setPublicationCover(key: String!, publicationId: Int!): PublicationObject!
+  setUserActive(active: Boolean!, id: Int!): UserObject!
+  signUp(input: SignUpInput!): AuthToken!
+  updateAuthor(id: Int!, input: UpdateAuthorInput!): AuthorObject!
+  updateCopy(id: Int!, input: UpdateCopyInput!): CopyObject!
+  updateOperator(id: Int!, input: UpdateOperatorInput!): OperatorObject!
+  updatePublication(id: Int!, input: UpdatePublicationInput!): PublicationObject!
+  updatePublicationType(id: Int!, input: UpdatePublicationTypeInput!): PublicationTypeObject!
+  updateUser(id: Int!, input: UpdateUserInput!): UserObject!
+}
+
+type OperatorObject {
+  createdAt: DateTime!
+  email: String!
+  fullName: String!
+  id: Int!
+  updatedAt: DateTime!
+  username: String!
+}
+
+type PaginatedLoansObject {
+  items: [LoanObject!]!
+  page: Int!
+  total: Int!
+  totalPages: Int!
+}
+
+type PaginatedPublicationsObject {
+  items: [PublicationObject!]!
+  page: Int!
+  total: Int!
+  totalPages: Int!
+}
+
+type PaginatedUsersObject {
+  items: [UserObject!]!
+  page: Int!
+  total: Int!
+  totalPages: Int!
+}
+
+input PaginationInput {
+  limit: Int! = 20
+  page: Int! = 1
+}
+
+input PublicationFilterInput {
+  isbn: String
+
+  """
+  When true, only return publications that have at least one available (non-deleted, AVAILABLE) copy.
+  """
+  onlyWithAvailableCopy: Boolean
+  publicationTypeId: Int
+  title: String
+}
+
+type PublicationObject {
+  authors: [AuthorObject!]
+
+  """
+  Copies free to lend right now. Present on the publication queries; null when this publication comes nested inside another object.
+  """
+  availableCopies: Int
+  coverUrl: String
+  createdAt: DateTime!
+  edition: String
+  id: Int!
+  isbn: String
+  publicationType: PublicationTypeObject
+  publicationTypeId: Int!
+  publicationYear: Int!
+  publisher: String
+  title: String!
+
+  """
+  Copies that exist, not counting deleted ones. Present on the publication queries; null when this publication comes nested inside another object.
+  """
+  totalCopies: Int
+  updatedAt: DateTime!
+}
+
+type PublicationTypeObject {
+  createdAt: DateTime!
+  description: String!
+  id: Int!
+  updatedAt: DateTime!
+}
+
+type Query {
+  author(id: Int!): AuthorObject!
+
+  """
+  One page of authors, by name: 20 by default, 100 at most. Search with filter.name instead of reading every page.
+  """
+  authors(filter: AuthorFilterInput, pagination: PaginationInput): [AuthorObject!]!
+  bookReturn(id: Int!): ReturnObject!
+
+  """
+  Copies of one publication. filter.publicationId is required — it is optional in the schema only until the deprecated shapes are dropped.
+  """
+  copies(filter: CopyFilterInput): [CopyObject!]!
+  copy(id: Int!): CopyObject!
+  libraryStats: LibraryStatsObject!
+  loan(id: Int!): LoanObject!
+  loans(filter: LoanFilterInput, pagination: PaginationInput): PaginatedLoansObject!
+  me: UserObject
+
+  """The caller's own loans, unpaginated: bounded by one reader's history."""
+  myLoans: [LoanObject!]!
+  operator(id: Int!): OperatorObject!
+  operators: [OperatorObject!]!
+
+  """
+  Every overdue loan, unpaginated on purpose: the list is bounded by how many books are late, a number a library works to keep small, and the operator screen needs all of them to be useful. Revisit if a backlog ever makes this a page.
+  """
+  overdueLoans: [LoanObject!]!
+  publication(id: Int!): PublicationObject!
+  publicationType(id: Int!): PublicationTypeObject!
+
+  """
+  Every publication type, unpaginated on purpose: this is a reference table an operator curates by hand — eight rows in the seed — and the forms need all of them to fill a select.
+  """
+  publicationTypes: [PublicationTypeObject!]!
+  publications(filter: PublicationFilterInput, pagination: PaginationInput): PaginatedPublicationsObject!
+
+  """
+  One page of returns, newest first: 20 by default, 100 at most. Returning total/totalPages as the paginated queries do would change this field's type, which GraphOS refuses; that comes with the next breaking pass.
+  """
+  returns(pagination: PaginationInput): [ReturnObject!]!
+  user(id: Int!): UserObject!
+  users(filter: UserFilterInput, pagination: PaginationInput): PaginatedUsersObject!
+}
+
+type ReturnObject {
+  createdAt: DateTime!
+  id: Int!
+  loan: LoanObject
+  loanId: Int!
+  operator: OperatorObject
+  operatorId: Int!
+  returnDate: DateTime!
+  returnTime: DateTime!
+  updatedAt: DateTime!
+}
+
+input SignUpInput {
+  cpf: String!
+  email: String!
+  fullName: String!
+  password: String!
+  phone: String
+  username: String!
+}
+
+input UpdateAuthorInput {
+  name: String
+}
+
+input UpdateCopyInput {
+  publicationId: Int
+  status: CopyStatus
+}
+
+input UpdateOperatorInput {
+  email: String
+  fullName: String
+  password: String
+  username: String
+}
+
+input UpdatePublicationInput {
+  authors: [AuthorPublicationInput!]
+  edition: String
+  isbn: String
+  publicationTypeId: Int
+  publicationYear: Int
+  publisher: String
+  title: String
+}
+
+input UpdatePublicationTypeInput {
+  description: String
+}
+
+input UpdateUserInput {
+  active: Boolean
+  addressNumber: Int
+  cpf: String
+  email: String
+  fullName: String
+  gender: String
+  matricula: String
+  mustChangePassword: Boolean
+  neighborhood: String
+  password: String
+  phone: String
+  profession: String
+  role: UserRole
+  streetAddress: String
+  uf: String
+  username: String
+}
+
+input UserFilterInput {
+  active: Boolean
+  search: String
+}
+
+type UserObject {
+  active: Boolean!
+  addressNumber: Int
+  cpf: String!
+  createdAt: DateTime!
+  email: String!
+  fullName: String!
+  gender: String
+  id: Int!
+  matricula: String!
+  neighborhood: String
+  phone: String
+  profession: String
+  role: UserRole!
+  streetAddress: String
+  uf: String
+  updatedAt: DateTime!
+  username: String!
+}
+
+"""Library user role"""
+enum UserRole {
+  PROFESSOR
+  STAFF
+  STUDENT
+}
